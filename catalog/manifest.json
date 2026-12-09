@@ -43,11 +43,11 @@
     },
     {
       "tool": "apache",
-      "version": "2.4.71",
+      "version": "2.4.72",
       "os": "windows",
       "arch": "x64",
-      "url": "https://www.apachelounge.com/download/VS18/binaries/httpd-2.4.71-261112-Win64-VS18.zip",
-      "sha256": "44961a929dff16b767b3adbcea55760a942a00239b2891dc55806be34029e1fc",
+      "url": "https://www.apachelounge.com/download/VS18/binaries/httpd-2.4.72-261209-Win64-VS18.zip",
+      "sha256": "12940ba85884332b3cbf6c0e3b03dd74819087df6bc42032b4105b7d847c61a2",
       "archive": "zip",
       "size": null
     },
@@ -483,9 +483,9 @@
     },
     {
       "name": "composer",
-      "version": "2.11.3",
-      "url": "https://getcomposer.org/download/2.11.3/composer.phar",
-      "sha256": "04f8b003da4e3a2459056591fbfebd02b4dc3e5adeb158616b90cf55a65113ec",
+      "version": "2.11.4",
+      "url": "https://getcomposer.org/download/2.11.4/composer.phar",
+      "sha256": "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de",
       "size": null
     }
   ]
