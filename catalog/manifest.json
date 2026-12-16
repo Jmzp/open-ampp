@@ -357,9 +357,9 @@
       "os": "macos",
       "arch": "arm64",
       "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.4.28/php-8.4.28-macos-arm64.tar.gz",
-      "sha256": "80958fde205a284fc7653df166a797185a2ce4ed0c2beb95e75f0fb29345a4ac",
+      "sha256": "14ae387d04ae017068db0cdab171bf0b4f68c49c4ccc76498541e71908b2630f",
       "archive": "tar-gz",
-      "size": 52568140
+      "size": 52592538
     },
     {
       "tool": "php",
