@@ -313,13 +313,13 @@
     },
     {
       "tool": "php",
-      "version": "8.4.28",
+      "version": "8.4.29",
       "os": "linux",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.4.28/php-8.4.28-linux-x64.tar.gz",
-      "sha256": "655767e16b0197646b19d70ee5a5f356f03d2a435349c1ab8fd9711da9bf055c",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.4.29/php-8.4.29-linux-x64.tar.gz",
+      "sha256": "00a5a2fe76742eb7f9d13849246ed0ee7b1a5297d4fdaec0e8b31ba16bb2fc03",
       "archive": "tar-gz",
-      "size": 51854658
+      "size": 51912887
     },
     {
       "tool": "php",
@@ -333,83 +333,83 @@
     },
     {
       "tool": "php",
-      "version": "8.2.36",
+      "version": "8.2.37",
       "os": "macos",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.2.36/php-8.2.36-macos-arm64.tar.gz",
-      "sha256": "3831566bdfbe6177c3bbc33f8a8d7970b3c0c0c4f1b67cdde96fa82a5927bc2e",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.2.37/php-8.2.37-macos-arm64.tar.gz",
+      "sha256": "324b5b79408ea7fdbee54a14920c8ae73e29485c0bb14b01dde5319d5a43366c",
       "archive": "tar-gz",
-      "size": 51028098
+      "size": 51053150
     },
     {
       "tool": "php",
-      "version": "8.3.37",
+      "version": "8.3.38",
       "os": "macos",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.3.37/php-8.3.37-macos-arm64.tar.gz",
-      "sha256": "8c483a7c4d04371fa80fc957237bb66ac4717b943f6041bf92c136069e5867a3",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.3.38/php-8.3.38-macos-arm64.tar.gz",
+      "sha256": "4fe1cd36538f45d30738b00bd4b6369e6614560422379737175c87b646df16bb",
       "archive": "tar-gz",
-      "size": 51250253
+      "size": 51277367
     },
     {
       "tool": "php",
-      "version": "8.4.28",
+      "version": "8.4.29",
       "os": "macos",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.4.28/php-8.4.28-macos-arm64.tar.gz",
-      "sha256": "14ae387d04ae017068db0cdab171bf0b4f68c49c4ccc76498541e71908b2630f",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.4.29/php-8.4.29-macos-arm64.tar.gz",
+      "sha256": "55163a2c1e303646e9e2ad05d38b1fd198a5fa555d8899163824164f35487e93",
       "archive": "tar-gz",
-      "size": 52592538
+      "size": 52603550
     },
     {
       "tool": "php",
-      "version": "8.5.13",
+      "version": "8.5.14",
       "os": "macos",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.5.13/php-8.5.13-macos-arm64.tar.gz",
-      "sha256": "34d903ebec56f89561fe83011c3927957982798e0c77942d1867c00cf5bf8129",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.5.14/php-8.5.14-macos-arm64.tar.gz",
+      "sha256": "89c712d740ed5cec4aa61961170a9eeec93f30a247ec7b4f04819f23ad345a6d",
       "archive": "tar-gz",
-      "size": 53394229
+      "size": 53430572
     },
     {
       "tool": "php",
-      "version": "8.2.36",
+      "version": "8.2.37",
       "os": "macos",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.2.36/php-8.2.36-macos-x64.tar.gz",
-      "sha256": "15bea5ca112ce5bd0f770a6c14d02e073afaaeae03fc4dbceef25fc675816b57",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.2.37/php-8.2.37-macos-x64.tar.gz",
+      "sha256": "f764e5d661fa1ba574f86e39b2b4a7fa1a76312a72e2b6ffe54810e19e2ba00a",
       "archive": "tar-gz",
-      "size": 51576784
+      "size": 51607947
     },
     {
       "tool": "php",
-      "version": "8.3.37",
+      "version": "8.3.38",
       "os": "macos",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.3.37/php-8.3.37-macos-x64.tar.gz",
-      "sha256": "31a9c3ef87816221a16ef0cbc9306ada4e69d2816cb8f11ef27459088a16dc82",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.3.38/php-8.3.38-macos-x64.tar.gz",
+      "sha256": "a0e879b554cc00485678c5e2b8eb062efc6ee4f92d664ff69f8a1edf394e9fbd",
       "archive": "tar-gz",
-      "size": 51813493
+      "size": 51846622
     },
     {
       "tool": "php",
-      "version": "8.4.28",
+      "version": "8.4.29",
       "os": "macos",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.4.28/php-8.4.28-macos-x64.tar.gz",
-      "sha256": "772978c9384c7ed1ace5731e726a1b30f0b3311a1c319fa9f3c7273d5f636c7c",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.4.29/php-8.4.29-macos-x64.tar.gz",
+      "sha256": "c31ccedf25873ed5905e8e939161aa00c594b7a952288a7f6c132f73d332be40",
       "archive": "tar-gz",
-      "size": 53673314
+      "size": 53719122
     },
     {
       "tool": "php",
-      "version": "8.5.13",
+      "version": "8.5.14",
       "os": "macos",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.5.13/php-8.5.13-macos-x64.tar.gz",
-      "sha256": "542d13bed0340d170abfc014cf6e451d0c3221025d905f3fc413886e02d53730",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.5.14/php-8.5.14-macos-x64.tar.gz",
+      "sha256": "a4c75b828f515d86d52b6e2897bfe58d130bf66ec2932c6bef9b45688bc8db84",
       "archive": "tar-gz",
-      "size": 54538469
+      "size": 54559728
     },
     {
       "tool": "php",
@@ -433,41 +433,41 @@
     },
     {
       "tool": "php",
-      "version": "8.2.36",
+      "version": "8.2.37",
       "os": "windows",
       "arch": "x64",
-      "url": "https://downloads.php.net/~windows/releases/php-8.2.36-nts-Win32-vs16-x64.zip",
-      "sha256": "0b541b7e9db3c55b9324f3f1f30f084a340657d1b57ca4f7a3acaca6b2e8a799",
+      "url": "https://downloads.php.net/~windows/releases/php-8.2.37-nts-Win32-vs16-x64.zip",
+      "sha256": "bd1a97d7330c7d4561a20cd632b8b52241570d63e191015451549062f724d4e7",
       "archive": "zip",
       "size": null
     },
     {
       "tool": "php",
-      "version": "8.3.37",
+      "version": "8.3.38",
       "os": "windows",
       "arch": "x64",
-      "url": "https://downloads.php.net/~windows/releases/php-8.3.37-nts-Win32-vs16-x64.zip",
-      "sha256": "38808a798485e1c0938dfcce7e942131415fc6c7834f83a5a85a4c4edb5539d6",
+      "url": "https://downloads.php.net/~windows/releases/php-8.3.38-nts-Win32-vs16-x64.zip",
+      "sha256": "609140c75d5a7af995ab350be3f5a0013940b9c36bfb5d7396ce11c94a50ca03",
       "archive": "zip",
       "size": null
     },
     {
       "tool": "php",
-      "version": "8.4.28",
+      "version": "8.4.29",
       "os": "windows",
       "arch": "x64",
-      "url": "https://downloads.php.net/~windows/releases/php-8.4.28-nts-Win32-vs17-x64.zip",
-      "sha256": "c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed",
+      "url": "https://downloads.php.net/~windows/releases/php-8.4.29-nts-Win32-vs17-x64.zip",
+      "sha256": "ed349675f2a8d34dd19867285465ee594e24157c4969c1fe7538366892f0eaa6",
       "archive": "zip",
       "size": null
     },
     {
       "tool": "php",
-      "version": "8.5.13",
+      "version": "8.5.14",
       "os": "windows",
       "arch": "x64",
-      "url": "https://downloads.php.net/~windows/releases/php-8.5.13-nts-Win32-vs17-x64.zip",
-      "sha256": "4ae6c72bc0ca4f6b8f3e9b107874bae0135699f3aabe6c26a1f6103d040eea97",
+      "url": "https://downloads.php.net/~windows/releases/php-8.5.14-nts-Win32-vs17-x64.zip",
+      "sha256": "4cebe0d74f4945e2713062466d5d7cd32c50868ea38bc5606fe95360d582d8ae",
       "archive": "zip",
       "size": null
     }
