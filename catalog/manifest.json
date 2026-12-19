@@ -293,13 +293,13 @@
     },
     {
       "tool": "php",
-      "version": "8.2.36",
+      "version": "8.2.37",
       "os": "linux",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.2.36/php-8.2.36-linux-x64.tar.gz",
-      "sha256": "664557501d48e97ff01348b3053d84d4632ea539b09b7fa3faa68c9ed584ff6b",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.2.37/php-8.2.37-linux-x64.tar.gz",
+      "sha256": "da44e45cecc191187309a42e3a2f9f589d6d479fde874b73997c87d402cfd17a",
       "archive": "tar-gz",
-      "size": 49982308
+      "size": 50026145
     },
     {
       "tool": "php",
