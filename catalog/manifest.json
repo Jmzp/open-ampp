@@ -253,43 +253,43 @@
     },
     {
       "tool": "php",
-      "version": "8.2.36",
+      "version": "8.2.37",
       "os": "linux",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.2.36/php-8.2.36-linux-arm64.tar.gz",
-      "sha256": "44cfa23e751a69e784bc178bc1797c7af0f555620561c4c5f62c4e12a090d2aa",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.2.37/php-8.2.37-linux-arm64.tar.gz",
+      "sha256": "86831a845c8969b160fc45b5457f2570217fa18c5e0f156191e401113cf401b4",
       "archive": "tar-gz",
-      "size": 50705612
+      "size": 50755040
     },
     {
       "tool": "php",
-      "version": "8.3.37",
+      "version": "8.3.38",
       "os": "linux",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.3.37/php-8.3.37-linux-arm64.tar.gz",
-      "sha256": "0228e2c29a336629ed53098bf4df11ab5bb70d8d79ebf7529d31956d1db20f65",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.3.38/php-8.3.38-linux-arm64.tar.gz",
+      "sha256": "00479f5886bd4c07ad3926c70451a52aa2544aa4155c94149d2a13a7e72fe9fa",
       "archive": "tar-gz",
-      "size": 50901510
+      "size": 50955167
     },
     {
       "tool": "php",
-      "version": "8.4.28",
+      "version": "8.4.29",
       "os": "linux",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.4.28/php-8.4.28-linux-arm64.tar.gz",
-      "sha256": "74d81a26dbfc9ceea0658bd6535098e22003f26b854dfb99b1d458275941f4e5",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.4.29/php-8.4.29-linux-arm64.tar.gz",
+      "sha256": "d764b552ab21bd7753425bf82fdad490a926738dc7fd6ab4e5f689c967a0998e",
       "archive": "tar-gz",
-      "size": 52157401
+      "size": 52217485
     },
     {
       "tool": "php",
-      "version": "8.5.13",
+      "version": "8.5.14",
       "os": "linux",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.5.13/php-8.5.13-linux-arm64.tar.gz",
-      "sha256": "449f087f90ee9c0410539a8e3300e0575affb622034dbcea7b5af60b7dcedbf3",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.5.14/php-8.5.14-linux-arm64.tar.gz",
+      "sha256": "556c59b7b34cce6710e3123a003b4aec36d69b97d61e569e91937e68229ea235",
       "archive": "tar-gz",
-      "size": 52841384
+      "size": 52899016
     },
     {
       "tool": "php",
@@ -303,13 +303,13 @@
     },
     {
       "tool": "php",
-      "version": "8.3.37",
+      "version": "8.3.38",
       "os": "linux",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.3.37/php-8.3.37-linux-x64.tar.gz",
-      "sha256": "8ec1f9953a978943874ddda65b76a21eddea5da07978fbbd9f8ded31fb5c1c84",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.3.38/php-8.3.38-linux-x64.tar.gz",
+      "sha256": "d1c61ba729f6c2f0da26b73205b5828cf596fd23e24165a31e1b5c85842edc57",
       "archive": "tar-gz",
-      "size": 50185414
+      "size": 50231206
     },
     {
       "tool": "php",
@@ -323,13 +323,13 @@
     },
     {
       "tool": "php",
-      "version": "8.5.13",
+      "version": "8.5.14",
       "os": "linux",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.5.13/php-8.5.13-linux-x64.tar.gz",
-      "sha256": "3e10398b47db0f329832619c7a2831baba6d283e7fc8fa2878c44a92c3788f2e",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.5.14/php-8.5.14-linux-x64.tar.gz",
+      "sha256": "b46dc19b5d02d48e35a3919b1de2c8f60d8caea1d2a25027919d96fd78e0bdf4",
       "archive": "tar-gz",
-      "size": 52549575
+      "size": 52604618
     },
     {
       "tool": "php",
