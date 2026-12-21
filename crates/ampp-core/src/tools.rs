@@ -1,4 +1,4 @@
-//! Helper tools (phpMyAdmin, Composer) and terminal shims (`php`, `composer`, `mariadb`…)
+//! Helper tools (phpMyAdmin, Composer) and terminal shims (`php`, `composer`, `mariadb`, `mysql`…)
 //! that always point at the active Open AMPP versions.
 
 use std::fs;
@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 use crate::catalog::ExtraFile;
 use crate::config::{self, slash};
 use crate::error::{IoContext, Result};
-use crate::install::{self, exe};
+use crate::install;
 use crate::installer;
 use crate::paths::{AppPaths, Tool};
 use crate::state::State;
@@ -153,19 +153,19 @@ pub fn commands(paths: &AppPaths, state: &State, cli: Option<&Path>) -> Result<V
             add("composer", cli, [base, vec![path_str(&composer)]].concat());
         }
     }
-    if let Some(db) = active(Tool::Mariadb) {
-        // Passwordless root over loopback: verifying the certificate is pointless (and warns on every use).
-        let port = state.ports.mariadb.to_string();
-        let conn = ["--protocol=tcp", "-h", "127.0.0.1", "-P", &port, "-u", "root", "--skip-ssl-verify-server-cert"]
-            .map(String::from)
-            .to_vec();
-        if let Some(client) = db.mariadb_client() {
-            add("mariadb", client.clone(), conn.clone());
+    if let Some(db) = active(state.database) {
+        let conn = crate::db::client_args(db.tool, state.ports.mariadb);
+        let mariadb = db.tool == Tool::Mariadb;
+        if let Some(client) = db.db_client() {
+            if mariadb {
+                add("mariadb", client.clone(), conn.clone());
+            }
             add("mysql", client, conn.clone());
         }
-        let dump = db.root.join("bin").join(exe("mariadb-dump"));
-        if dump.exists() {
-            add("mariadb-dump", dump.clone(), conn.clone());
+        if let Some(dump) = db.db_dump() {
+            if mariadb {
+                add("mariadb-dump", dump.clone(), conn.clone());
+            }
             add("mysqldump", dump, conn);
         }
     }
@@ -293,6 +293,7 @@ fn windows_user_path() -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::install::exe;
 
     #[test]
     fn uninstall_removes_the_tool_folder() {
@@ -324,6 +325,31 @@ mod tests {
         let text = fs::read_to_string(shims_dir(&paths).join(shim)).unwrap();
         assert!(text.contains("composer.phar"));
         assert!(text.contains("php.ini"), "must use the Open AMPP php.ini: {text}");
+    }
+
+    #[test]
+    fn database_shims_follow_the_server_in_use() {
+        let tmp = tempfile::tempdir().unwrap();
+        let paths = AppPaths::new(tmp.path());
+        let touch = |tool, version: &str, bins: &[&str]| {
+            let bin = paths.bin(tool, version).join("bin");
+            fs::create_dir_all(&bin).unwrap();
+            for b in bins {
+                fs::write(bin.join(exe(b)), "").unwrap();
+            }
+        };
+        touch(Tool::Mariadb, "11.4.14", &["mariadb", "mariadb-dump"]);
+        touch(Tool::Mysql, "8.4.13", &["mysql", "mysqldump"]);
+        let mut state = State::default();
+        state.mark_installed(Tool::Mariadb, "11.4.14");
+        state.mark_installed(Tool::Mysql, "8.4.13");
+        assert_eq!(write_shims(&paths, &state, None).unwrap(), ["mariadb", "mysql", "mariadb-dump", "mysqldump"]);
+
+        state.set_active(Tool::Mysql, "8.4.13").unwrap();
+        assert_eq!(write_shims(&paths, &state, None).unwrap(), ["mysql", "mysqldump"]);
+        let shim = if cfg!(windows) { "mysql.cmd" } else { "mysql" };
+        let text = fs::read_to_string(shims_dir(&paths).join(shim)).unwrap();
+        assert!(text.contains("8.4.13") && !text.contains("skip-ssl-verify"), "{text}");
     }
 
     #[test]

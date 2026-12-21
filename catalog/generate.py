@@ -4,7 +4,8 @@
 Usage: python3 catalog/generate.py
 
 - Our own builds (the repo's `bin-*` releases, see .github/workflows/binaries.yml) come
-  first: GitHub reports each asset's SHA-256 in its `digest` field. They cover macOS and Linux.
+  first: GitHub reports each asset's SHA-256 in its `digest` field. They cover macOS and Linux,
+  and MySQL on Windows too (Oracle's zip, republished: Oracle publishes no SHA-256).
 - Windows uses the official builds (php.net, mariadb.org, Apache Lounge) with the checksums
   those projects publish.
 - Helper tools (phpMyAdmin, Composer) also use their published checksums.
@@ -31,6 +32,11 @@ PHP_LEGACY_WINDOWS = [
     ("7.4.33", "php-7.4.33-Win32-vc15-x64.zip", "cdbb85b45f38f282f05764ca08648b5f92db99c75b2fb3848eb4a559f6553b48"),
 ]
 MARIADB_LTS = ["10.11", "11.4", "11.8", "12.3"]
+# What app builds up to 0.3.0 can read in `packages`: they reject the whole catalog on any
+# other tool or archive format, so packages outside this set go in `more_packages`, a key
+# those builds ignore and newer ones merge into `packages`.
+LEGACY_TOOLS = {"apache", "mariadb", "php"}
+LEGACY_ARCHIVES = {"zip", "tar-gz"}
 
 
 def get(url):
@@ -118,7 +124,7 @@ def own_releases():
     except urllib.error.HTTPError as e:
         print(f"  no own releases ({e.code}); third-party sources only")
         return
-    pat = re.compile(r"(apache|mariadb|php)-([\d.]+)-(macos|linux)-(x64|arm64)\.tar\.gz")
+    pat = re.compile(r"(apache|mariadb|php|mysql)-([\d.]+)-(macos|linux|windows)-(x64|arm64)\.(tar\.gz|zip)")
     for release in releases:
         if not release["tag_name"].startswith("bin-"):
             continue
@@ -126,9 +132,9 @@ def own_releases():
             m = pat.fullmatch(asset["name"])
             digest = asset.get("digest") or ""
             if m and digest.startswith("sha256:"):
-                tool, version, os, arch = m.groups()
+                tool, version, os, arch, ext = m.groups()
                 yield pkg(tool, version, os, arch, asset["browser_download_url"],
-                          digest.removeprefix("sha256:"), "tar-gz", asset["size"])
+                          digest.removeprefix("sha256:"), "zip" if ext == "zip" else "tar-gz", asset["size"])
 
 
 def phpmyadmin():
@@ -170,8 +176,13 @@ def main():
 
     extras = [e for e in (phpmyadmin(), composer()) if e]
 
-    MANIFEST.write_text(json.dumps({"schema": 1, "packages": packages, "extras": extras}, indent=2) + "\n")
-    print(f"wrote {len(packages)} packages and {len(extras)} tools to {MANIFEST}")
+    legacy = [p for p in packages if p["tool"] in LEGACY_TOOLS and p["archive"] in LEGACY_ARCHIVES]
+    more = [p for p in packages if p not in legacy]
+    manifest = {"schema": 1, "packages": legacy, "extras": extras}
+    if more:
+        manifest["more_packages"] = more
+    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"wrote {len(packages)} packages ({len(more)} in more_packages) and {len(extras)} tools to {MANIFEST}")
 
 
 if __name__ == "__main__":

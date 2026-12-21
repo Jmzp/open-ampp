@@ -1,4 +1,5 @@
-//! MariaDB connection details and database management through the bundled `mariadb` client.
+//! Database connection details and management through the client bundled with the server in
+//! use (`mariadb` or `mysql`).
 
 use std::path::PathBuf;
 use std::process::Stdio;
@@ -11,7 +12,7 @@ use crate::install::{self, Installation};
 use crate::paths::{AppPaths, Tool};
 use crate::state::State;
 
-/// Schemas MariaDB creates for itself.
+/// Schemas MariaDB and MySQL create for themselves.
 const SYSTEM_SCHEMAS: &[&str] = &["information_schema", "mysql", "performance_schema", "sys"];
 
 #[derive(Debug, Clone, Serialize)]
@@ -19,7 +20,7 @@ pub struct Connection {
     pub host: String,
     pub port: u16,
     pub user: String,
-    /// Always empty: root has no password and MariaDB only listens on 127.0.0.1.
+    /// Always empty: root has no password and the server only listens on 127.0.0.1.
     pub password: String,
     /// Unix socket that `localhost` resolves to in PHP (macOS and Linux).
     pub socket: Option<PathBuf>,
@@ -92,13 +93,24 @@ pub async fn create(paths: &AppPaths, state: &State, name: &str) -> Result<()> {
     query(paths, state, &sql).await.map(|_| ())
 }
 
-/// Runs a statement with the active MariaDB client as root and returns its tab-separated output.
+/// Client options for passwordless root over loopback. MariaDB's client verifies the server
+/// certificate by default, which is pointless here (and warns on every use); MySQL's does not.
+pub fn client_args(tool: Tool, port: u16) -> Vec<String> {
+    let mut args: Vec<String> =
+        ["--protocol=tcp", "-h", "127.0.0.1", "-P", &port.to_string(), "-u", "root"].map(String::from).to_vec();
+    if tool == Tool::Mariadb {
+        args.push("--skip-ssl-verify-server-cert".into());
+    }
+    args
+}
+
+/// Runs a statement with the client of the database in use as root and returns its
+/// tab-separated output.
 async fn query(paths: &AppPaths, state: &State, sql: &str) -> Result<String> {
     let inst = active(paths, state)?;
-    let client = inst.mariadb_client().ok_or_else(|| Error::NotInstalled { tool: Tool::Mariadb, version: inst.id.clone() })?;
-    let port = state.ports.mariadb.to_string();
+    let client = inst.db_client().ok_or_else(|| Error::NotInstalled { tool: inst.tool, version: inst.id.clone() })?;
     let mut cmd = tokio::process::Command::new(&client);
-    cmd.args(["--protocol=tcp", "-h", "127.0.0.1", "-P", &port, "-u", "root", "--skip-ssl-verify-server-cert"])
+    cmd.args(client_args(inst.tool, state.ports.mariadb))
         .args(["--batch", "--skip-column-names", "-e", sql])
         .stdin(Stdio::null());
     #[cfg(windows)]
@@ -106,14 +118,15 @@ async fn query(paths: &AppPaths, state: &State, sql: &str) -> Result<String> {
     let out = cmd.output().await.at(&client)?;
     if !out.status.success() {
         let reason = String::from_utf8_lossy(&out.stderr).trim().to_string();
-        return Err(Error::ServiceFailed { tool: Tool::Mariadb, reason });
+        return Err(Error::ServiceFailed { tool: inst.tool, reason });
     }
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
+/// Active version of the database server in use.
 fn active(paths: &AppPaths, state: &State) -> Result<Installation> {
-    let id = state.active.get(&Tool::Mariadb).ok_or(Error::NoActiveVersion(Tool::Mariadb))?;
-    install::locate(paths, Tool::Mariadb, id)
+    let (tool, id) = state.active_database().ok_or(Error::NoActiveVersion(state.database))?;
+    install::locate(paths, tool, id)
 }
 
 #[cfg(test)]
@@ -174,5 +187,18 @@ mod tests {
         // Installed but without the client binary.
         std::fs::create_dir_all(paths.bin(Tool::Mariadb, "11.4.5")).unwrap();
         assert!(matches!(create(&paths, &state, "shop").await, Err(Error::NotInstalled { tool: Tool::Mariadb, .. })));
+
+        // With MySQL in use, its installation is the one asked for.
+        state.mark_installed(Tool::Mysql, "8.4.13");
+        state.set_active(Tool::Mysql, "8.4.13").unwrap();
+        assert!(matches!(list(&paths, &state).await, Err(Error::NotInstalled { tool: Tool::Mysql, .. })));
+    }
+
+    #[test]
+    fn client_args_skip_certificate_checks_only_for_mariadb() {
+        let mariadb = client_args(Tool::Mariadb, 3306);
+        assert!(mariadb.contains(&"--skip-ssl-verify-server-cert".to_string()));
+        let mysql = client_args(Tool::Mysql, 3307);
+        assert_eq!(mysql, ["--protocol=tcp", "-h", "127.0.0.1", "-P", "3307", "-u", "root"], "MySQL's client rejects that option");
     }
 }

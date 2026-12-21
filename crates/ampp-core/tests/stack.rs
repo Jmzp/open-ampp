@@ -7,7 +7,8 @@
 //!   cargo test -p ampp-core --test stack -- --ignored --nocapture
 //! ```
 //!
-//! Every variable is optional; whatever is given gets tested.
+//! Every variable is optional; whatever is given gets tested. `OPEN_AMPP_MYSQL_PKG` tests MySQL
+//! instead of MariaDB (if both are given, MySQL wins: only one database runs at a time).
 
 use std::path::Path;
 
@@ -36,8 +37,11 @@ fn local_package(tool: Tool, path: &Path) -> Package {
 #[ignore = "needs local packages"]
 async fn full_stack_serves_php_and_mariadb() {
     let env = |k: &str| std::env::var(k).ok().map(std::path::PathBuf::from);
-    let (apache, php, mariadb) =
-        (env("OPEN_AMPP_APACHE_PKG"), env("OPEN_AMPP_PHP_PKG"), env("OPEN_AMPP_MARIADB_PKG"));
+    let (apache, php) = (env("OPEN_AMPP_APACHE_PKG"), env("OPEN_AMPP_PHP_PKG"));
+    let (db_tool, mariadb) = match env("OPEN_AMPP_MYSQL_PKG") {
+        Some(pkg) => (Tool::Mysql, Some(pkg)),
+        None => (Tool::Mariadb, env("OPEN_AMPP_MARIADB_PKG")),
+    };
 
     let tmp = tempfile::tempdir().unwrap();
     let paths = AppPaths::new(tmp.path());
@@ -48,7 +52,7 @@ async fn full_stack_serves_php_and_mariadb() {
     state.ports.mariadb = 33306;
     state.ports.php_fcgi_base = 39000;
 
-    for (tool, pkg) in [(Tool::Php, &php), (Tool::Apache, &apache), (Tool::Mariadb, &mariadb)] {
+    for (tool, pkg) in [(Tool::Php, &php), (Tool::Apache, &apache), (db_tool, &mariadb)] {
         if let Some(path) = pkg {
             let pkg = local_package(tool, path);
             let dest = installer::install(&paths, &pkg, |_| {}).await.unwrap();
@@ -71,7 +75,11 @@ async fn full_stack_serves_php_and_mariadb() {
     for (tool, e) in &failures {
         eprintln!("--- {tool:?} failed:\n{e}");
     }
-    assert!(failures.is_empty());
+    if !failures.is_empty() {
+        // Whatever did start must not outlive the test.
+        supervisor.stop_all().await;
+        panic!("some services did not start");
+    }
 
     // The checks run separately so the services are stopped even if one fails.
     let checks = std::panic::AssertUnwindSafe(async {
@@ -84,10 +92,12 @@ async fn full_stack_serves_php_and_mariadb() {
 
         if let Some(pkg) = &mariadb {
             // The package's own client: `SELECT VERSION()` over TCP as passwordless root.
-            let version = local_package(Tool::Mariadb, pkg).version;
-            let client = paths.bin(Tool::Mariadb, &version).join("bin/mariadb");
+            let version = local_package(db_tool, pkg).version;
+            let inst = ampp_core::install::locate(&paths, db_tool, &version).unwrap();
+            let client = inst.db_client().expect("the package's client");
             let out = std::process::Command::new(client)
-                .args(["--protocol=tcp", "-h", "127.0.0.1", "-P", "33306", "-u", "root", "-N", "-e", "SELECT VERSION()"])
+                .args(ampp_core::db::client_args(db_tool, 33306))
+                .args(["-N", "-e", "SELECT VERSION()"])
                 .output()
                 .unwrap();
             let stdout = String::from_utf8_lossy(&out.stdout);
@@ -117,7 +127,8 @@ async fn full_stack_serves_php_and_mariadb() {
             .unwrap();
             let body = reqwest::get("http://127.0.0.1:38080/db.php").await.unwrap().text().await.unwrap();
             eprintln!("GET /db.php → {body}");
-            assert!(body.starts_with("DB OK ") && body.contains("-MariaDB"), "{body}");
+            let version = local_package(db_tool, mariadb.as_ref().unwrap()).version;
+            assert!(body.starts_with(&format!("DB OK {version}")), "{body}");
 
             // phpMyAdmin logs in by itself (passwordless root) and lists the databases without PHP errors.
             let client = reqwest::Client::builder().cookie_store(true).build().unwrap();

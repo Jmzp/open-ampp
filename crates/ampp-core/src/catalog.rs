@@ -95,14 +95,33 @@ pub struct ExtraFile {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Manifest {
     pub schema: u32,
+    #[serde(deserialize_with = "known_entries")]
     pub packages: Vec<Package>,
-    #[serde(default)]
+    /// Packages that builds up to 0.3.0 cannot read (a tool or archive format they do not
+    /// know): those builds reject the whole catalog on an unknown entry in `packages`, but
+    /// ignore unknown keys. `parse` moves them into `packages`.
+    #[serde(default, deserialize_with = "known_entries", skip_serializing_if = "Vec::is_empty")]
+    pub more_packages: Vec<Package>,
+    #[serde(default, deserialize_with = "known_entries")]
     pub extras: Vec<ExtraFile>,
+}
+
+/// Skips entries this build does not understand (an unknown tool, archive format, OS…), so
+/// adding one to the catalog never breaks older apps.
+fn known_entries<'de, D, T>(d: D) -> std::result::Result<Vec<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    let raw = Vec::<serde_json::Value>::deserialize(d)?;
+    Ok(raw.into_iter().filter_map(|v| serde_json::from_value(v).ok()).collect())
 }
 
 impl Manifest {
     pub fn parse(json: &str) -> Result<Self> {
-        let manifest: Self = serde_json::from_str(json).map_err(|e| Error::Catalog(e.to_string()))?;
+        let mut manifest: Self = serde_json::from_str(json).map_err(|e| Error::Catalog(e.to_string()))?;
+        let more = std::mem::take(&mut manifest.more_packages);
+        manifest.packages.extend(more);
         if manifest.schema != SCHEMA_VERSION {
             let schema = manifest.schema;
             return Err(Error::Catalog(tr!(
@@ -206,6 +225,44 @@ mod tests {
     }
 
     #[test]
+    fn unknown_entries_are_skipped() {
+        let json = r#"{"schema":1,
+            "packages":[
+                {"tool":"php","version":"8.4.1","os":"linux","arch":"x64","url":"u","sha256":"00","archive":"tar-gz"},
+                {"tool":"futuredb","version":"1.0","os":"linux","arch":"x64","url":"u","sha256":"00","archive":"tar-gz"},
+                {"tool":"php","version":"8.5.0","os":"linux","arch":"x64","url":"u","sha256":"00","archive":"tar-zst"}],
+            "more_packages":[
+                {"tool":"apache","version":"2.4.72","os":"linux","arch":"x64","url":"u","sha256":"00","archive":"tar-gz"},
+                {"tool":"futuredb","version":"1.0","os":"linux","arch":"x64","url":"u","sha256":"00","archive":"tar-gz"}],
+            "extras":[{"name":"composer","version":"2.8.0","url":"u","sha256":"00"},
+                      {"name":"adminer","version":"5.0","url":"u","sha256":"00"}]}"#;
+        let m = Manifest::parse(json).unwrap();
+        let versions: Vec<_> = m.packages.iter().map(|p| p.version.as_str()).collect();
+        assert_eq!(versions, ["8.4.1", "2.4.72"], "unknown tools and formats are skipped, more_packages merged");
+        assert!(m.more_packages.is_empty());
+        assert_eq!(m.extras.len(), 1);
+        assert!(m.find(Tool::Apache, "2.4.72", LINUX_X64).is_ok());
+    }
+
+    #[test]
+    fn builds_up_to_0_3_0_still_read_a_catalog_with_more_packages() {
+        // What 0.3.0 sees: strict `packages`, no `more_packages` field, unknown keys ignored.
+        #[derive(Deserialize)]
+        #[allow(dead_code)]
+        struct OldManifest {
+            schema: u32,
+            packages: Vec<Package>,
+            #[serde(default)]
+            extras: Vec<ExtraFile>,
+        }
+        let json = r#"{"schema":1,
+            "packages":[{"tool":"php","version":"8.4.1","os":"linux","arch":"x64","url":"u","sha256":"00","archive":"tar-gz"}],
+            "more_packages":[{"tool":"futuredb","version":"1.0","os":"linux","arch":"x64","url":"u","sha256":"00","archive":"tar-xz"}]}"#;
+        assert!(serde_json::from_str::<OldManifest>(json).is_ok());
+        assert!(serde_json::from_str::<OldManifest>(BUNDLED_MANIFEST).is_ok());
+    }
+
+    #[test]
     fn rejects_unknown_schema() {
         assert!(Manifest::parse(r#"{"schema":99,"packages":[]}"#).is_err());
     }
@@ -221,6 +278,7 @@ mod tests {
                 pkg(Tool::Php, "8.4.0", Os::Windows),
                 pkg(Tool::Apache, "2.4.62", Os::Linux),
             ],
+            more_packages: Vec::new(),
             extras: Vec::new(),
         };
         let versions: Vec<_> = m.for_platform(LINUX_X64).iter().map(|p| p.version.as_str()).collect();
@@ -237,6 +295,7 @@ mod tests {
                 pkg(Tool::Php, "8.3.12", Os::Linux),
                 pkg(Tool::Php, "8.4.1", Os::Linux),
             ],
+            more_packages: Vec::new(),
             extras: Vec::new(),
         };
         let update = |v| m.patch_update(Tool::Php, v, LINUX_X64).map(|p| p.version.clone());

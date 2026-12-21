@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { api, errorMessage, formatBytes, type AppState, type MariadbInfo } from "../lib/api";
+import { api, errorMessage, formatBytes, TOOL_LABELS, type AppState, type MariadbInfo } from "../lib/api";
 import { t } from "../lib/i18n";
 import { usePolling } from "../lib/usePolling";
 
-/** MariaDB credentials to copy, plus the databases on the running server. */
+/** Credentials of the database in use (MariaDB or MySQL) to copy, plus the databases on the running server. */
 export function DatabasePanel({ state, running }: { state: AppState; running: boolean }) {
   const [info, setInfo] = useState<MariadbInfo | null>(null);
   const [name, setName] = useState("");
@@ -15,7 +15,7 @@ export function DatabasePanel({ state, running }: { state: AppState; running: bo
   const load = () => api.mariadbInfo().then(setInfo).catch((e) => setError(errorMessage(e)));
   usePolling(load, 5000, [running]);
 
-  if (!info || !state.active.mariadb) return null;
+  if (!info || !state.active[state.database]) return null;
   const c = info.connection;
 
   const copy = (label: string, value: string) => {
@@ -35,7 +35,8 @@ export function DatabasePanel({ state, running }: { state: AppState; running: bo
     }
   };
 
-  const env = `DB_CONNECTION=mariadb\nDB_HOST=${c.host}\nDB_PORT=${c.port}\nDB_DATABASE=${name.trim() || "my_app"}\nDB_USERNAME=${c.user}\nDB_PASSWORD=`;
+  // Laravel's driver names match the tool ids.
+  const env = `DB_CONNECTION=${state.database}\nDB_HOST=${c.host}\nDB_PORT=${c.port}\nDB_DATABASE=${name.trim() || "my_app"}\nDB_USERNAME=${c.user}\nDB_PASSWORD=`;
   const pma = state.extras.phpmyadmin
     ? (db: string) => `http://localhost:${state.ports.http}/phpmyadmin/index.php?route=/database/structure&db=${encodeURIComponent(db)}`
     : null;
@@ -88,7 +89,7 @@ export function DatabasePanel({ state, running }: { state: AppState; running: bo
             )}
           </div>
           {!info.databases ? (
-            <p className="muted small">{running ? t.loading : t.database.stopped}</p>
+            <p className="muted small">{running ? t.loading : t.database.stopped(TOOL_LABELS[state.database])}</p>
           ) : (
             <>
               {visible.length === 0 && <p className="muted small">{t.database.noUserDbs}</p>}

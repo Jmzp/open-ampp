@@ -28,6 +28,7 @@ Open AMPP es una alternativa moderna a XAMPP / MAMP / LAMPP. Abres la app, elige
 - 🧩 **Multiversión**: instala PHP 8.2, 8.3, 8.4, 8.5 y 8.6 (y varias versiones de MariaDB) lado a lado y cambia entre ellas cuando quieras. En Windows también están PHP 7.2 y 7.4 para proyectos antiguos.
 - 🌐 **Proyectos**: sirve cualquier carpeta en su propio dominio `*.localhost`, cada una con su versión de PHP y HTTPS opcional, sin editar el archivo hosts.
 - 🐘 **PHP al estilo XAMPP**: el `php.ini` por defecto es el de XAMPP, con sus extensiones (`mysqli`, `pdo_mysql`, `mbstring`, `curl`, `openssl`…) más `intl`, `gd`, `zip`, `sodium` y `opcache`.
+- 🐬 **MariaDB o MySQL**: MySQL 8.4 LTS está disponible como alternativa a MariaDB. Usan el mismo puerto, así que funciona una a la vez: al activar una versión de una, pasa a ser la base de datos en uso, y cada una guarda sus propias bases de datos.
 - 🗄️ **phpMyAdmin y Composer** a un clic, ya conectados a las versiones activas.
 - 📦 **Nada que instalar en el sistema**: la app descarga sus propios binarios portables, verificados con SHA-256, dentro de su carpeta de datos. No toca Homebrew, `apt` ni el registro de Windows.
 - 🖥️ **Interfaz clara** en español e inglés (sigue el idioma de tu sistema): estado de los servicios en vivo, iniciar/detener, logs, gestor de versiones, editor de `php.ini` e icono en la bandeja.
@@ -44,6 +45,7 @@ Open AMPP es una alternativa moderna a XAMPP / MAMP / LAMPP. Abres la app, elige
 | **PHP** 8.2 · 8.3 · 8.4 · 8.5 · 8.6 | ✅ | ✅ | ✅ |
 | **PHP 7** 7.2 · 7.4 (antiguas, sin soporte) | ✅ | — | — |
 | **MariaDB** 10.11 · 11.4 · 11.8 · 12.3 (LTS) | ✅ | ✅ | ✅ |
+| **MySQL** 8.4 (LTS), en lugar de MariaDB | ✅ | ✅ | ✅ |
 | **Apache** 2.4 | ✅ | ✅ | ✅ |
 | **phpMyAdmin** · **Composer** | ✅ | ✅ | ✅ |
 
@@ -109,17 +111,18 @@ Al cerrar la ventana, Open AMPP sigue en la bandeja del sistema con los servicio
 | Comando | Qué ejecuta |
 |---|---|
 | `php`, `composer` | El PHP activo con el `php.ini` de Open AMPP |
-| `mariadb`, `mysql`, `mariadb-dump`, `mysqldump` | El cliente de la MariaDB activa, ya conectado como root |
+| `mysql`, `mysqldump` (y `mariadb`, `mariadb-dump` con MariaDB) | El cliente de la base de datos en uso, ya conectado como root |
 | `ampp` | Controla Open AMPP sin abrir la app |
 
 ```sh
 ampp status                 # estado de los servicios (también los que inició la app)
 ampp up                     # inicia todo en primer plano; Ctrl+C lo detiene
-ampp stop [apache|php|mariadb]
+ampp stop [apache|php|mariadb|mysql]
 ampp list                   # versiones instaladas y disponibles
 ampp install php            # el PHP más reciente; también: ampp install mariadb 11.4.14, ampp install phpmyadmin
 ampp upgrade                # lleva las versiones instaladas a su último parche
 ampp use php 8.3.36         # versión activa
+ampp use mysql 8.4.13       # cambia de MariaDB a MySQL (detén MariaDB antes)
 ampp project add blog ~/sites/blog/public --php 8.2   # http://blog.localhost:8080
 ampp project ls             # también: ampp project rm blog
 ampp project add shop ~/sites/shop --https            # https://shop.localhost:8443
@@ -235,11 +238,13 @@ Apache, MariaDB y PHP no publican builds portables para macOS ni Linux, así que
 - **Autocontenidos**: OpenSSL, PCRE2 y expat se enlazan estáticamente; en Linux las librerías que no son de glibc van dentro del paquete y PHP es totalmente estático ([static-php-cli](https://github.com/crazywhalecc/static-php-cli)). El build falla si detecta una dependencia que no existiría en un sistema limpio (p. ej. librerías de Homebrew).
 - **Compatibles**: Apache y MariaDB para Linux se compilan sobre AlmaLinux 8 (glibc 2.28); macOS apunta a macOS 11+.
 - **Verificados**: cada fuente se comprueba contra su SHA-256 oficial ([`binaries/sources.sh`](binaries/sources.sh)).
+- **MySQL se reempaqueta, no se compila**: Oracle ya publica builds portables, así que [`repack-mysql.sh`](binaries/repack-mysql.sh) los recorta, incluye libaio y libnuma en Linux (Ubuntu 24.04 renombró libaio) y los vuelve a publicar; el zip de Windows sale sin cambios. Las notas de cada release guardan el SHA-256 y el MD5 de cada archivo para compararlos con la página de descargas de Oracle. PHP 7.2 no puede entrar a MySQL 8.4 (no soporta `caching_sha2_password`); PHP 7.4 en adelante sí.
 
 ```sh
 WORK=/tmp/ampp-build binaries/build-apache.sh dist
 WORK=/tmp/ampp-build binaries/build-mariadb.sh 11.4.14 dist   # requiere cmake ≥ 3.23 y bison ≥ 3
 WORK=/tmp/ampp-build binaries/build-php.sh 8.4 dist          # una rama se resuelve a su último parche
+WORK=/tmp/ampp-build binaries/repack-mysql.sh 8.4.13 macos-arm64 dist   # Linux: en esa arquitectura, con AlmaLinux 8
 GH_TOKEN=$(gh auth token) python3 catalog/generate.py         # después, regenera el catálogo
 ```
 
@@ -257,6 +262,7 @@ Al subir un tag `v*` corre el workflow **Release**: compila los instaladores de 
 - [x] **Distribución**: instaladores (DMG, MSI/NSIS, AppImage/deb/rpm) y actualización automática
 - [x] **Proyectos**: dominios `*.localhost`, versión de PHP por proyecto
 - [x] **HTTPS** para proyectos con una CA local con restricciones de nombre
+- [x] **MySQL 8.4 LTS** como alternativa a MariaDB
 - [ ] Firma con Developer ID de Apple y firma de código en Windows
 
 ## 🤝 Contribuir

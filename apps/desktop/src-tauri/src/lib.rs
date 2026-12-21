@@ -133,7 +133,11 @@ fn get_state(app: tauri::State<AppState>) -> State {
 fn get_catalog(app: tauri::State<AppState>) -> Vec<CatalogEntry> {
     let state = app.snapshot();
     let is_installed = |tool, v: &str| state.installed.get(&tool).is_some_and(|vs| vs.iter().any(|i| i == v));
-    let is_active = |tool, v: &str| state.active.get(&tool).is_some_and(|a| a == v);
+    // Of MariaDB and MySQL, only the server in use shows an active version: activating the
+    // other one's switches to it.
+    let is_active = |tool: Tool, v: &str| {
+        state.active.get(&tool).is_some_and(|a| a == v) && (!tool.is_database() || tool == state.database)
+    };
 
     let manifest = app.manifest();
     let update = |tool, v: &str| {
@@ -292,8 +296,20 @@ async fn upgrade_package(handle: AppHandle, tool: Tool, version: String) -> Comm
     Ok(new)
 }
 
+/// Activating a MariaDB or MySQL version also makes that server the database in use. Both use
+/// the same port, so switching waits until the other one is stopped.
 #[tauri::command]
-fn set_active(app: tauri::State<AppState>, tool: Tool, version: String) -> CommandResult<()> {
+async fn set_active(app: tauri::State<'_, AppState>, tool: Tool, version: String) -> CommandResult<()> {
+    let current = app.snapshot().database;
+    if tool.is_database() && tool != current {
+        let running = app.supervisor.status().await.iter().any(|s| s.tool == current && s.running);
+        if running {
+            return Err(CommandError(tr!(
+                "detén {current} antes de cambiar a {tool}: usan el mismo puerto",
+                "stop {current} before switching to {tool}: they use the same port"
+            )));
+        }
+    }
     app.update(|s| s.set_active(tool, &version))
 }
 
@@ -327,8 +343,8 @@ async fn start_all(app: tauri::State<'_, AppState>) -> CommandResult<Vec<String>
     // Without any version there is nothing to start: say why instead of silently doing nothing.
     if state.active.is_empty() {
         return Err(CommandError(tr!(
-            "No hay nada que iniciar: aún no instalaste ninguna versión. Instala Apache, PHP y MariaDB en Versiones.",
-            "There is nothing to start: no version is installed yet. Install Apache, PHP and MariaDB in Versions."
+            "No hay nada que iniciar: aún no instalaste ninguna versión. Instala Apache, PHP y MariaDB o MySQL en Versiones.",
+            "There is nothing to start: no version is installed yet. Install Apache, PHP and MariaDB or MySQL in Versions."
         )));
     }
     let failures = app.supervisor.start_all(&state).await;
@@ -533,7 +549,7 @@ fn open_location(handle: AppHandle, what: String) -> CommandResult<()> {
 #[derive(Serialize)]
 struct MariadbInfo {
     connection: ampp_core::db::Connection,
-    /// `None` while MariaDB is not running.
+    /// `None` while the database server is not running.
     databases: Option<Vec<ampp_core::db::Database>>,
 }
 
@@ -542,7 +558,7 @@ struct MariadbInfo {
 async fn mariadb_info(app: tauri::State<'_, AppState>) -> CommandResult<MariadbInfo> {
     let state = app.snapshot();
     let connection = ampp_core::db::connection(&app.paths, &state);
-    let running = app.supervisor.status().await.iter().any(|s| s.tool == Tool::Mariadb && s.running);
+    let running = app.supervisor.status().await.iter().any(|s| s.tool == state.database && s.running);
     let databases = if running { Some(ampp_core::db::list(&app.paths, &state).await?) } else { None };
     Ok(MariadbInfo { connection, databases })
 }
@@ -760,7 +776,7 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|handle, event| match event {
-            // On exit, gracefully stop what the app launched (MariaDB must never be killed).
+            // On exit, gracefully stop what the app launched (the database must never be killed).
             // Whatever `ampp up` started from a terminal keeps running.
             RunEvent::Exit => {
                 if let Some(app) = handle.try_state::<AppState>() {

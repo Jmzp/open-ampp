@@ -21,6 +21,7 @@ const FAIL: &str = "OPEN_AMPP_FAKE_FAIL";
 const PHP: &str = "8.4.1";
 const APACHE: &str = "2.4.69";
 const MARIADB: &str = "11.4.5";
+const MYSQL: &str = "8.4.13";
 /// Second PHP series, for a project.
 const PHP_OLD: &str = "8.2.30";
 
@@ -43,6 +44,7 @@ fn main() {
         ("errors_without_active_or_installed_version", |e| Box::pin(errors_without_active_or_installed_version(e))),
         ("cleanup_removes_stale_pid_files", |e| Box::pin(cleanup_removes_stale_pid_files(e))),
         ("projects_run_their_own_php_version", |e| Box::pin(projects_run_their_own_php_version(e))),
+        ("only_the_database_in_use_starts", |e| Box::pin(only_the_database_in_use_starts(e))),
     ];
     let filter = std::env::args().skip(1).find(|a| !a.starts_with('-'));
     let mut failed = 0;
@@ -311,6 +313,38 @@ async fn errors_without_active_or_installed_version(mut env: Env) {
     let failures = sup.start_all(&env.state).await;
     let tools: Vec<Tool> = failures.iter().map(|(t, _)| *t).collect();
     assert_eq!(tools, [Tool::Mariadb, Tool::Apache]);
+}
+
+async fn only_the_database_in_use_starts(mut env: Env) {
+    let exe = |name: &str| if cfg!(windows) { format!("{name}.exe") } else { name.to_string() };
+    fake_binary(&env.paths.bin(Tool::Mysql, MYSQL).join("bin").join(exe("mysqld")));
+    // Initialized datadir: no `mysqld --initialize-insecure`.
+    std::fs::create_dir_all(env.paths.db_data(Tool::Mysql, "8.4").join("mysql")).unwrap();
+    env.state.mark_installed(Tool::Mysql, MYSQL);
+    assert_eq!(env.state.database, Tool::Mariadb, "installing MySQL next to MariaDB does not switch");
+
+    let sup = Supervisor::new(env.paths.clone());
+    let running = |status: &[ampp_core::ServiceStatus], tool| status.iter().any(|s| s.tool == tool && s.running);
+    assert!(sup.start_all(&env.state).await.is_empty());
+    let status = sup.status().await;
+    assert!(running(&status, Tool::Mariadb) && !running(&status, Tool::Mysql));
+    // Both use the same port, so the other server is refused with a hint instead of a port clash.
+    let err = sup.start(Tool::Mysql, &env.state).await.unwrap_err().to_string();
+    assert!(err.contains("MariaDB"), "{err}");
+    sup.stop_all().await;
+    assert!(wait_until(|| ports::is_free(env.state.ports.mariadb)).await);
+
+    env.state.set_active(Tool::Mysql, MYSQL).unwrap();
+    assert!(sup.start_all(&env.state).await.is_empty());
+    let status = sup.status().await;
+    assert!(running(&status, Tool::Mysql) && !running(&status, Tool::Mariadb));
+    let mysql = status.iter().find(|s| s.tool == Tool::Mysql).unwrap();
+    assert_eq!((mysql.version.as_deref(), mysql.port), (Some(MYSQL), Some(env.state.ports.mariadb)));
+    assert!(env.pid_file(Tool::Mysql).exists());
+    let conf = std::fs::read_to_string(env.paths.config(Tool::Mysql, MYSQL).join("my.cnf")).unwrap();
+    assert!(conf.contains("mysqlx=OFF"));
+    sup.stop_all().await;
+    assert!(!env.pid_file(Tool::Mysql).exists());
 }
 
 async fn cleanup_removes_stale_pid_files(env: Env) {

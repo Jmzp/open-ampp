@@ -5,3 +5,4 @@ dist/
 
 # CLI sidecar copied in by the release workflow
 apps/desktop/src-tauri/binaries/
+__pycache__/

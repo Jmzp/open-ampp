@@ -2,6 +2,7 @@ import { useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
   api,
+  DATABASES,
   errorMessage,
   TOOL_LABELS,
   versionLabel,
@@ -76,7 +77,10 @@ export function Dashboard({ state, onManage }: { state: AppState; onManage: () =
       ))}
 
       <section className="grid">
-        {TOOLS.map((tool) => {
+        {TOOLS.filter(
+          // Of MariaDB and MySQL, only the one in use, unless the other is still running.
+          (tool) => !DATABASES.includes(tool) || tool === state.database || status(tool)?.running,
+        ).map((tool) => {
           const active = state.active[tool];
           const s = status(tool);
           const running = !!s?.running;
@@ -146,7 +150,7 @@ export function Dashboard({ state, onManage }: { state: AppState; onManage: () =
         })}
       </section>
 
-      <DatabasePanel state={state} running={!!status("mariadb")?.running} />
+      <DatabasePanel state={state} running={!!status(state.database)?.running} />
     </>
   );
 }

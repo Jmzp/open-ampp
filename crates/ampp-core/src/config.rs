@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use crate::error::{Error, IoContext, Result};
 use crate::install::Installation;
-use crate::paths::AppPaths;
+use crate::paths::{AppPaths, Tool};
 use crate::ports;
 use crate::state::{PhpSettings, State};
 use crate::tls::ServerCert;
@@ -161,7 +161,7 @@ pub fn ensure_docroot(paths: &AppPaths) -> Result<PathBuf> {
                 ("serving", &serving),
                 ("tools", &tr!("Herramientas", "Tools")),
                 ("phpinfo", &tr!("Configuración y extensiones de PHP", "PHP configuration and extensions")),
-                ("phpmyadmin", &tr!("Administra tus bases de datos MariaDB", "Manage your MariaDB databases")),
+                ("phpmyadmin", &tr!("Administra tus bases de datos MariaDB o MySQL", "Manage your MariaDB or MySQL databases")),
                 ("projects", &tr!("Tus proyectos", "Your projects")),
                 ("hint", &hint),
             ],
@@ -459,16 +459,25 @@ fn php_handler(php_port: u16) -> String {
     }
 }
 
-/// MariaDB Unix socket path. macOS limits socket paths to 104 bytes, so the temp directory
-/// is used when the user's path is too long.
+/// Database Unix socket path, shared by MariaDB and MySQL since only one runs at a time.
+/// macOS limits socket paths to 104 bytes, so the temp directory is used when the user's path
+/// is too long.
 pub fn mariadb_socket(paths: &AppPaths) -> PathBuf {
     let sock = paths.run().join("mariadb.sock");
     if sock.as_os_str().len() < 100 { sock } else { std::env::temp_dir().join("open-ampp-mariadb.sock") }
 }
 
+/// Writes `my.cnf` for a MariaDB or MySQL installation.
 pub fn write_mariadb(paths: &AppPaths, inst: &Installation, port: u16, datadir: &Path) -> Result<PathBuf> {
     let socket_line =
         if cfg!(windows) { String::new() } else { format!("socket=\"{}\"", slash(&mariadb_socket(paths))) };
+    let (daemon, server_extra) = match inst.tool {
+        // X Protocol (port 33060) is not needed for local development and would be one more
+        // port to clash. Some builds point `secure-file-priv` at a system folder that does not
+        // exist here (e.g. /var/lib/mysql-files) and refuse to start: no restriction, like MariaDB.
+        Tool::Mysql => ("mysqld", "mysqlx=OFF\nsecure-file-priv=\"\"\n"),
+        _ => ("mariadbd", ""),
+    };
     let conf = paths.config(inst.tool, &inst.id).join("my.cnf");
     write(
         &conf,
@@ -481,6 +490,9 @@ pub fn write_mariadb(paths: &AppPaths, inst: &Installation, port: u16, datadir: 
                 ("socket_line", &socket_line),
                 ("run_dir", &slash(&paths.run())),
                 ("log_dir", &slash(&paths.logs())),
+                ("name", inst.tool.as_str()),
+                ("daemon", daemon),
+                ("server_extra", server_extra),
             ],
         ),
     )?;
@@ -490,7 +502,6 @@ pub fn write_mariadb(paths: &AppPaths, inst: &Installation, port: u16, datadir: 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::paths::Tool;
 
     #[test]
     fn render_replaces_all_occurrences() {
@@ -661,6 +672,22 @@ mod tests {
         assert_eq!(text.matches("port=3307").count(), 2, "server and client sections");
         assert!(text.contains("bind-address=127.0.0.1"));
         assert_eq!(text.contains("socket="), !cfg!(windows));
+        assert!(text.contains("mariadbd.pid") && text.contains("mariadb.log") && !text.contains("mysqlx"));
+        assert!(!text.contains("{{"));
+    }
+
+    #[test]
+    fn mysql_conf_turns_off_x_protocol() {
+        let tmp = tempfile::tempdir().unwrap();
+        let paths = AppPaths::new(tmp.path());
+        let inst =
+            Installation { tool: Tool::Mysql, id: "8.4.13".into(), version: "8.4.13".into(), root: "/opt/my".into(), system: false };
+        let datadir = paths.db_data(Tool::Mysql, "8.4");
+        let text = fs::read_to_string(write_mariadb(&paths, &inst, 3306, &datadir).unwrap()).unwrap();
+        assert!(text.contains(&format!("datadir=\"{}\"", slash(&datadir))));
+        assert!(text.contains("mysqlx=OFF") && text.contains("secure-file-priv=\"\""));
+        assert!(text.contains("mysqld.pid") && text.contains("mysql.log"));
+        assert!(paths.config(Tool::Mysql, "8.4.13").join("my.cnf").exists());
         assert!(!text.contains("{{"));
     }
 

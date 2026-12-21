@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   api,
+  DATABASES,
   errorMessage,
   formatBytes,
   TOOL_LABELS,
@@ -12,7 +13,7 @@ import {
 } from "../lib/api";
 import { t } from "../lib/i18n";
 
-const HOMEBREW_FORMULA: Record<Tool, string> = { apache: "httpd", php: "php", mariadb: "mariadb" };
+const HOMEBREW_FORMULA: Record<Tool, string> = { apache: "httpd", php: "php", mariadb: "mariadb", mysql: "mysql@8.4" };
 
 function EmptyHint({ tool, platform }: { tool: Tool; platform: Platform | null }) {
   if (platform?.os === "macos") {
@@ -138,7 +139,10 @@ export function Versions({ onChanged }: { onChanged: () => void }) {
                 disabled={isBusy}
                 onClick={() => run(entry, () => api.setActive(entry.tool, entry.version))}
               >
-                {t.versions.makeDefault}
+                {/* For the database server not in use, activating a version switches to it. */}
+                {DATABASES.includes(entry.tool) && !catalog.some((e) => e.tool === entry.tool && e.active)
+                  ? t.versions.useDatabase(TOOL_LABELS[entry.tool])
+                  : t.versions.makeDefault}
               </button>
             )}
             {entry.installed && !entry.system && (
@@ -168,6 +172,7 @@ export function Versions({ onChanged }: { onChanged: () => void }) {
       {tools.map(({ tool, entries, legacy }) => (
         <div key={tool} className="card">
           <h2>{TOOL_LABELS[tool]}</h2>
+          {tool === "mysql" && <p className="muted">{t.versions.databaseHint("MySQL", "MariaDB")}</p>}
           {entries.length === 0 && legacy.length === 0 && <EmptyHint tool={tool} platform={platform} />}
           {entries.length > 0 && <ul className="rows">{entries.map(row)}</ul>}
           {legacy.length > 0 && (

@@ -1,12 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
-export type Tool = "apache" | "php" | "mariadb";
+export type Tool = "apache" | "php" | "mariadb" | "mysql";
+
+/** MariaDB and MySQL share the port and the socket: only the one in `AppState.database` runs. */
+export const DATABASES: Tool[] = ["mariadb", "mysql"];
 
 export const TOOL_LABELS: Record<Tool, string> = {
   apache: "Apache",
   php: "PHP",
   mariadb: "MariaDB",
+  mysql: "MySQL",
 };
 
 export interface Ports {
@@ -51,6 +55,8 @@ export interface PhpSettings {
 export interface AppState {
   installed: Partial<Record<Tool, string[]>>;
   active: Partial<Record<Tool, string>>;
+  /** Database server in use. */
+  database: Tool;
   ports: Ports;
   projects: Project[];
   php: PhpSettings;
