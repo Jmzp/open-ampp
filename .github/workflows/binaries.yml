@@ -113,12 +113,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ["8.4.13"]
+        version: ["8.4.13.1"]
+        # One job per target, so a missing archive does not hide the others. Linux packages
+        # bundle libaio and libnuma from AlmaLinux 8, so each is repackaged on its own
+        # architecture; macOS and Windows archives are only trimmed or renamed.
         platform:
-          # Linux packages bundle libaio and libnuma from AlmaLinux 8, so each is repackaged on
-          # its own architecture; macOS and Windows archives are only trimmed or renamed.
-          - { runner: ubuntu-24.04, container: "almalinux:8", targets: "linux-x64 macos-x64 macos-arm64 windows-x64" }
-          - { runner: ubuntu-24.04-arm, container: "almalinux:8", targets: "linux-arm64" }
+          - { runner: ubuntu-24.04, container: "almalinux:8", target: linux-x64 }
+          - { runner: ubuntu-24.04-arm, container: "almalinux:8", target: linux-arm64 }
+          - { runner: ubuntu-24.04, container: "almalinux:8", target: macos-x64 }
+          - { runner: ubuntu-24.04, container: "almalinux:8", target: macos-arm64 }
+          - { runner: ubuntu-24.04, container: "almalinux:8", target: windows-x64 }
     runs-on: ${{ matrix.platform.runner }}
     container: ${{ matrix.platform.container }}
     steps:
@@ -131,13 +135,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SKIP_EXISTING: "1"
-        run: |
-          for target in ${{ matrix.platform.targets }}; do
-            WORK="$RUNNER_TEMP/work" binaries/repack-mysql.sh "${{ matrix.version }}" "$target" dist
-          done
+        run: WORK="$RUNNER_TEMP/work" binaries/repack-mysql.sh "${{ matrix.version }}" "${{ matrix.platform.target }}" dist
       - uses: actions/upload-artifact@v6
         with:
-          name: mysql-${{ matrix.version }}-${{ matrix.platform.runner }}
+          name: mysql-${{ matrix.version }}-${{ matrix.platform.target }}
           path: |
             dist/*.tar.gz
             dist/*.zip

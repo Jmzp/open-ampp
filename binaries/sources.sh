@@ -57,7 +57,8 @@ PHP_EXTENSIONS="bcmath,bz2,calendar,ctype,curl,dom,exif,fileinfo,filter,ftp,gd,g
 PHP_EXTRA_LIBS="libjpeg,libwebp,freetype"
 
 # MySQL: Oracle's official builds, repackaged (see repack-mysql.sh). Only LTS series.
-MYSQL_VERSIONS="8.4.13"
+# Oracle numbers rebuilds with a fourth part (8.4.13.1) and then lists only those.
+MYSQL_VERSIONS="8.4.13.1"
 # Optional SHA-256 pins of Oracle's archives. Oracle publishes MD5 and GnuPG signatures rather
 # than SHA-256, so an archive without a pin is taken from Oracle's HTTPS CDN and its SHA-256 and
 # MD5 are written to the release notes, to compare with the download page.
@@ -66,13 +67,14 @@ mysql_sha256() {
     *) return 1 ;;
   esac
 }
-# Candidate file names per target, most preferred first: the "minimal" Linux builds are stripped,
-# and macOS builds carry the macOS release they were built on.
+# Candidate file names per target, most preferred first: the "minimal" Linux builds are stripped
+# (Oracle has none for ARM, so its full build is trimmed instead), and macOS builds carry the macOS
+# release they were built on.
 mysql_candidates() {
   local v=$1 target=$2
   case "$target" in
     linux-x64) echo "mysql-$v-linux-glibc2.28-x86_64-minimal.tar.xz mysql-$v-linux-glibc2.17-x86_64-minimal.tar.xz" ;;
-    linux-arm64) echo "mysql-$v-linux-glibc2.28-aarch64-minimal.tar.xz mysql-$v-linux-glibc2.17-aarch64-minimal.tar.xz" ;;
+    linux-arm64) echo "mysql-$v-linux-glibc2.28-aarch64-minimal.tar.xz mysql-$v-linux-glibc2.28-aarch64.tar.xz" ;;
     macos-x64) echo "mysql-$v-macos26-x86_64.tar.gz mysql-$v-macos15-x86_64.tar.gz mysql-$v-macos14-x86_64.tar.gz" ;;
     macos-arm64) echo "mysql-$v-macos26-arm64.tar.gz mysql-$v-macos15-arm64.tar.gz mysql-$v-macos14-arm64.tar.gz" ;;
     windows-x64) echo "mysql-$v-winx64.zip" ;;
@@ -81,6 +83,7 @@ mysql_candidates() {
 }
 # The current release of a series lives in Downloads/, older ones in archives/.
 mysql_base_urls() {
-  local series=${1%.*}
+  local series
+  series=$(echo "$1" | cut -d. -f1-2)
   echo "https://cdn.mysql.com/Downloads/MySQL-$series https://cdn.mysql.com/archives/mysql-$series"
 }
