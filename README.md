@@ -28,6 +28,7 @@ Open AMPP is a modern take on XAMPP / MAMP / LAMPP. Open the app, pick the versi
 - 🧩 **Multi-version**: install PHP 8.2, 8.3, 8.4 and 8.5 (and several MariaDB versions) side by side and switch whenever you like. On Windows, PHP 7.2 and 7.4 are also available for older projects.
 - 🌐 **Projects**: serve any folder at its own `*.localhost` domain, each with its own PHP version and optional HTTPS, with no hosts file to edit.
 - 🐘 **XAMPP-flavoured PHP**: the default `php.ini` is XAMPP's, with its extensions (`mysqli`, `pdo_mysql`, `mbstring`, `curl`, `openssl`…) plus `intl`, `gd`, `zip`, `sodium` and `opcache`.
+- 🐬 **MariaDB or MySQL**: MySQL 8.4 LTS is available as an alternative to MariaDB. They share the port, so one runs at a time: activating a version of one switches to it, and each keeps its own databases.
 - 🗄️ **phpMyAdmin and Composer** one click away, already wired to the active versions.
 - 📦 **Nothing installed system-wide**: the app downloads its own portable, SHA-256-verified binaries into its data folder. It does not touch Homebrew, `apt` or the Windows registry.
 - 🖥️ **Clear UI** in English and Spanish (it follows your system language): live service status, start/stop, logs, version manager, `php.ini` editor and a tray icon.
@@ -44,6 +45,7 @@ Open AMPP is a modern take on XAMPP / MAMP / LAMPP. Open the app, pick the versi
 | **PHP** 8.2 · 8.3 · 8.4 · 8.5 | ✅ | ✅ | ✅ |
 | **PHP 7** 7.2 · 7.4 (legacy, end of life) | ✅ | — | — |
 | **MariaDB** 10.11 · 11.4 · 11.8 · 12.3 (LTS) | ✅ | ✅ | ✅ |
+| **MySQL** 8.4 (LTS), instead of MariaDB | ✅ | ✅ | ✅ |
 | **Apache** 2.4 | ✅ | ✅ | ✅ |
 | **phpMyAdmin** · **Composer** | ✅ | ✅ | ✅ |
 
@@ -109,17 +111,18 @@ Closing the window keeps Open AMPP in the system tray with the services running;
 | Command | What it runs |
 |---|---|
 | `php`, `composer` | The active PHP with Open AMPP's `php.ini` |
-| `mariadb`, `mysql`, `mariadb-dump`, `mysqldump` | The active MariaDB client, already connected as root |
+| `mysql`, `mysqldump` (and `mariadb`, `mariadb-dump` with MariaDB) | The client of the database in use, already connected as root |
 | `ampp` | Controls Open AMPP without opening the app |
 
 ```sh
 ampp status                 # service status (also the ones started by the app)
 ampp up                     # start everything in the foreground; Ctrl+C stops it
-ampp stop [apache|php|mariadb]
+ampp stop [apache|php|mariadb|mysql]
 ampp list                   # installed and available versions
 ampp install php            # latest PHP; also: ampp install mariadb 11.4.13, ampp install phpmyadmin
 ampp upgrade                # move installed versions to their newest patch release
 ampp use php 8.3.36         # active version
+ampp use mysql 8.4.13       # switch from MariaDB to MySQL (stop MariaDB first)
 ampp project add blog ~/sites/blog/public --php 8.2   # http://blog.localhost:8080
 ampp project ls             # also: ampp project rm blog
 ampp project add shop ~/sites/shop --https            # https://shop.localhost:8443
@@ -235,11 +238,13 @@ Apache, MariaDB and PHP have no official portable builds for macOS or Linux, so 
 - **Self-contained**: OpenSSL, PCRE2 and expat are linked statically; on Linux any non-glibc library ships inside the package, and PHP is fully static ([static-php-cli](https://github.com/crazywhalecc/static-php-cli)). The build fails if it detects a dependency a clean system would not have (e.g. Homebrew libraries).
 - **Compatible**: Apache and MariaDB for Linux are built on AlmaLinux 8 (glibc 2.28); macOS targets macOS 11+.
 - **Verified**: every source is checked against its official SHA-256 ([`binaries/sources.sh`](binaries/sources.sh)).
+- **MySQL is repackaged, not built**: Oracle already publishes portable builds, so [`repack-mysql.sh`](binaries/repack-mysql.sh) trims them, bundles libaio and libnuma on Linux (Ubuntu 24.04 renamed libaio), and republishes them; the Windows zip goes out unchanged. The release notes record each archive's SHA-256 and MD5 to compare with Oracle's download page. PHP 7.2 cannot log in to MySQL 8.4 (no `caching_sha2_password` support); PHP 7.4 and later can.
 
 ```sh
 WORK=/tmp/ampp-build binaries/build-apache.sh dist
 WORK=/tmp/ampp-build binaries/build-mariadb.sh 11.4.13 dist   # needs cmake ≥ 3.23 and bison ≥ 3
 WORK=/tmp/ampp-build binaries/build-php.sh 8.4 dist          # a minor resolves to its newest patch
+WORK=/tmp/ampp-build binaries/repack-mysql.sh 8.4.13 macos-arm64 dist   # Linux targets: on that arch, AlmaLinux 8
 GH_TOKEN=$(gh auth token) python3 catalog/generate.py         # then refresh the catalog
 ```
 
@@ -257,6 +262,7 @@ Pushing a `v*` tag runs the **Release** workflow: it builds the installers for e
 - [x] **Distribution**: installers (DMG, MSI/NSIS, AppImage/deb/rpm) and auto-update
 - [x] **Projects**: `*.localhost` domains, per-project PHP version
 - [x] **HTTPS** for projects with a name-constrained local CA
+- [x] **MySQL 8.4 LTS** as an alternative to MariaDB
 - [ ] Apple Developer ID and Windows code signing
 
 ## 🤝 Contributing

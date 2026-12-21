@@ -59,6 +59,31 @@ impl Installation {
         first_existing(&[self.root.join("bin").join(exe("mariadbd")), self.root.join("sbin").join(exe("mariadbd"))])
     }
 
+    pub fn mysqld(&self) -> Option<PathBuf> {
+        first_existing(&[self.root.join("bin").join(exe("mysqld")), self.root.join("sbin").join(exe("mysqld"))])
+    }
+
+    /// Database server daemon (`mariadbd` or `mysqld`).
+    pub fn db_server(&self) -> Option<PathBuf> {
+        if self.tool == Tool::Mysql { self.mysqld() } else { self.mariadbd() }
+    }
+
+    /// Admin tool used for a clean shutdown on Windows (`mariadb-admin` or `mysqladmin`).
+    pub fn db_admin(&self) -> Option<PathBuf> {
+        if self.tool == Tool::Mysql { first_existing(&[self.root.join("bin").join(exe("mysqladmin"))]) } else { self.mariadb_admin() }
+    }
+
+    /// Command-line client (`mariadb` or `mysql`).
+    pub fn db_client(&self) -> Option<PathBuf> {
+        if self.tool == Tool::Mysql { first_existing(&[self.root.join("bin").join(exe("mysql"))]) } else { self.mariadb_client() }
+    }
+
+    /// Dump tool (`mariadb-dump` or `mysqldump`).
+    pub fn db_dump(&self) -> Option<PathBuf> {
+        let name = if self.tool == Tool::Mysql { "mysqldump" } else { "mariadb-dump" };
+        first_existing(&[self.root.join("bin").join(exe(name))])
+    }
+
     pub fn mariadb_install_db(&self) -> Option<PathBuf> {
         first_existing(&[
             self.root.join("scripts/mariadb-install-db"),
@@ -98,20 +123,22 @@ pub fn homebrew(tool: Tool) -> Option<Installation> {
     if !cfg!(target_os = "macos") {
         return None;
     }
-    let formula = match tool {
-        Tool::Apache => "httpd",
-        Tool::Php => "php",
-        Tool::Mariadb => "mariadb",
+    let formulas: &[&str] = match tool {
+        Tool::Apache => &["httpd"],
+        Tool::Php => &["php"],
+        Tool::Mariadb => &["mariadb"],
+        // The LTS first: `mysql` is the newest Innovation release.
+        Tool::Mysql => &["mysql@8.4", "mysql"],
     };
-    ["/opt/homebrew/opt", "/usr/local/opt"].iter().find_map(|base| {
-        let link = Path::new(base).join(formula);
+    let bases = ["/opt/homebrew/opt", "/usr/local/opt"];
+    formulas.iter().flat_map(|f| bases.iter().map(move |b| Path::new(b).join(f))).find_map(|link| {
         // `opt/<formula>` is a symlink to `Cellar/<formula>/<version>`.
         let version = std::fs::read_link(&link).ok()?.file_name()?.to_string_lossy().into_owned();
         let inst = Installation { tool, id: HOMEBREW.into(), version, root: link, system: true };
         let usable = match tool {
             Tool::Apache => inst.httpd().is_some(),
             Tool::Php => inst.php_fastcgi().is_some(),
-            Tool::Mariadb => inst.mariadbd().is_some(),
+            Tool::Mariadb | Tool::Mysql => inst.db_server().is_some(),
         };
         usable.then_some(inst)
     })
@@ -180,6 +207,18 @@ mod tests {
         assert!(php.php_fastcgi().is_some() && php.php_cli().is_some() && php.php_extension_dir().is_some());
         assert!(mdb.mariadbd().is_some() && mdb.mariadb_admin().is_some() && mdb.mariadb_client().is_some());
         assert!(mdb.mariadb_install_db().is_some());
+        assert_eq!(mdb.db_server(), mdb.mariadbd());
+        assert!(mdb.db_dump().is_none());
+
+        let mysql = inst(Tool::Mysql);
+        assert!(mysql.db_server().is_none() && mysql.db_admin().is_none() && mysql.db_client().is_none());
+        for bin in ["mysqld", "mysqladmin", "mysql", "mysqldump"] {
+            touch(format!("bin/{}", exe(bin)));
+        }
+        assert_eq!(mysql.db_server(), Some(root.join("bin").join(exe("mysqld"))));
+        assert_eq!(mysql.db_admin(), Some(root.join("bin").join(exe("mysqladmin"))));
+        assert_eq!(mysql.db_client(), Some(root.join("bin").join(exe("mysql"))));
+        assert_eq!(mysql.db_dump(), Some(root.join("bin").join(exe("mysqldump"))));
     }
 
     #[test]

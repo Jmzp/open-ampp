@@ -168,3 +168,26 @@ fn https_projects_must_use_localhost() {
     assert!(!out.status.success());
     assert!(stderr(&out).contains(".localhost"), "{}", stderr(&out));
 }
+
+#[test]
+fn use_mysql_switches_the_database() {
+    let tmp = tempfile::tempdir().unwrap();
+    let paths = AppPaths::new(tmp.path());
+    paths.ensure().unwrap();
+    let mut state = State::default();
+    for (tool, v) in [(Tool::Mariadb, "11.4.14"), (Tool::Mysql, "8.4.13")] {
+        std::fs::create_dir_all(paths.bin(tool, v)).unwrap();
+        state.mark_installed(tool, v);
+    }
+    state.save(&paths.state_file()).unwrap();
+
+    let text = stdout(&ampp(tmp.path(), &["status"]));
+    assert!(text.contains("○ MariaDB") && !text.contains("MySQL"), "only the database in use:\n{text}");
+
+    let out = ampp(tmp.path(), &["use", "mysql", "8.4.13"]);
+    assert!(out.status.success(), "{}", stderr(&out));
+    assert!(stdout(&out).contains("MySQL replaces MariaDB as the database"), "{}", stdout(&out));
+    assert_eq!(State::load(&paths.state_file()).unwrap().database, Tool::Mysql);
+    let text = stdout(&ampp(tmp.path(), &["status"]));
+    assert!(text.contains("○ MySQL") && text.contains("stopped (8.4.13)") && !text.contains("MariaDB"), "{text}");
+}

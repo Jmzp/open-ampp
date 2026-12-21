@@ -2,7 +2,7 @@
 // `navigator.language`), the same source the Rust side uses for its messages.
 
 const es = {
-  tagline: "Apache · MariaDB · PHP para desarrollo local",
+  tagline: "Apache · PHP · MariaDB o MySQL para desarrollo local",
   dataIn: (path: string) => `Datos en ${path}`,
   tabs: { dashboard: "Panel", projects: "Proyectos", versions: "Versiones", php: "PHP", tools: "Herramientas", logs: "Logs" },
   loading: "Cargando…",
@@ -93,7 +93,7 @@ const es = {
     tables: (n: number) => (n === 1 ? "1 tabla" : `${n} tablas`),
     system: "sistema",
     noUserDbs: "Aún no hay bases de datos propias.",
-    stopped: "Inicia MariaDB para ver sus bases de datos.",
+    stopped: (db: string) => `Inicia ${db} para ver sus bases de datos.`,
     newPlaceholder: "nombre_de_la_base",
     create: "Crear",
     openPma: "Abrir en phpMyAdmin ↗",
@@ -117,6 +117,9 @@ const es = {
     legacyBadge: "versiones antiguas",
     legacyHint:
       "Para proyectos que aún no funcionan con PHP 8. Ya no reciben parches de seguridad: úsalas solo en local y migra cuando puedas.",
+    useDatabase: (db: string) => `Usar ${db}`,
+    databaseHint: (db: string, other: string) =>
+      `Alternativa a ${other}: usan el mismo puerto, así que solo funciona una a la vez. Al activar una versión de ${db} pasa a ser la base de datos en uso. Cada una guarda sus propias bases de datos.`,
   },
 
   logs: { follow: "Seguir el final", empty: "Sin registros todavía." },
@@ -157,12 +160,12 @@ const es = {
   },
 
   tools: {
-    phpmyadmin: "Administra MariaDB desde el navegador en /phpmyadmin. Entra directo como root, como en XAMPP.",
+    phpmyadmin: "Administra MariaDB o MySQL desde el navegador en /phpmyadmin. Entra directo como root, como en XAMPP.",
     composer: "Gestor de dependencias de PHP. Usa siempre la versión de PHP activa y su php.ini.",
     available: (v: string) => `v${v} disponible`,
     unavailable: "No disponible",
     open: "Abrir ↗",
-    needsServices: "Requiere Apache, PHP y MariaDB en marcha",
+    needsServices: "Requiere Apache, PHP y MariaDB o MySQL en marcha",
     install: "Instalar",
     installing: "Instalando…",
     uninstall: "Desinstalar",
@@ -172,14 +175,14 @@ const es = {
     addToPath: "Agregar al PATH",
     shimsIntro:
       "Open AMPP crea atajos que usan siempre las versiones activas. Con la carpeta en tu PATH puedes usarlos desde cualquier terminal:",
-    noShims: "Instala PHP o MariaDB para crear atajos.",
+    noShims: "Instala PHP, MariaDB o MySQL para crear atajos.",
     pathDone: (where: string) => `Listo (${where}). Abre una terminal nueva para usarlos.`,
     manual: "Configurarlo a mano",
     cliIntro: "El comando ampp controla Open AMPP sin abrir la app:",
     ports: "Puertos",
     portsHint: "Los servicios en marcha usan los puertos nuevos al reiniciarse.",
     httpPort: "Apache (HTTP)",
-    mariadbPort: "MariaDB",
+    mariadbPort: "MariaDB / MySQL",
     savePorts: "Guardar puertos",
     portsSaved: "Puertos guardados.",
     folders: "Carpetas",
@@ -199,7 +202,7 @@ const es = {
 type Messages = typeof es;
 
 const en: Messages = {
-  tagline: "Apache · MariaDB · PHP for local development",
+  tagline: "Apache · PHP · MariaDB or MySQL for local development",
   dataIn: (path) => `Data in ${path}`,
   tabs: { dashboard: "Dashboard", projects: "Projects", versions: "Versions", php: "PHP", tools: "Tools", logs: "Logs" },
   loading: "Loading…",
@@ -290,7 +293,7 @@ const en: Messages = {
     tables: (n) => (n === 1 ? "1 table" : `${n} tables`),
     system: "system",
     noUserDbs: "No databases of your own yet.",
-    stopped: "Start MariaDB to see its databases.",
+    stopped: (db) => `Start ${db} to see its databases.`,
     newPlaceholder: "database_name",
     create: "Create",
     openPma: "Open in phpMyAdmin ↗",
@@ -313,6 +316,9 @@ const en: Messages = {
     empty: (tool) => `There are no ${tool} versions for your system in the catalog yet.`,
     legacyBadge: "legacy versions",
     legacyHint: "For projects that do not run on PHP 8 yet. They no longer get security fixes: use them locally only and migrate when you can.",
+    useDatabase: (db) => `Use ${db}`,
+    databaseHint: (db, other) =>
+      `An alternative to ${other}: they share the port, so only one runs at a time. Activating a ${db} version makes it the database in use. Each keeps its own databases.`,
   },
 
   logs: { follow: "Follow the end", empty: "No log entries yet." },
@@ -353,12 +359,12 @@ const en: Messages = {
   },
 
   tools: {
-    phpmyadmin: "Manage MariaDB from the browser at /phpmyadmin. Logs straight in as root, like XAMPP.",
+    phpmyadmin: "Manage MariaDB or MySQL from the browser at /phpmyadmin. Logs straight in as root, like XAMPP.",
     composer: "PHP dependency manager. Always uses the active PHP version and its php.ini.",
     available: (v) => `v${v} available`,
     unavailable: "Not available",
     open: "Open ↗",
-    needsServices: "Needs Apache, PHP and MariaDB running",
+    needsServices: "Needs Apache, PHP and MariaDB or MySQL running",
     install: "Install",
     installing: "Installing…",
     uninstall: "Uninstall",
@@ -368,14 +374,14 @@ const en: Messages = {
     addToPath: "Add to PATH",
     shimsIntro:
       "Open AMPP creates shims that always use the active versions. With their folder on your PATH you can use them from any terminal:",
-    noShims: "Install PHP or MariaDB to create shims.",
+    noShims: "Install PHP, MariaDB or MySQL to create shims.",
     pathDone: (where) => `Done (${where}). Open a new terminal to use them.`,
     manual: "Set it up manually",
     cliIntro: "The ampp command controls Open AMPP without opening the app:",
     ports: "Ports",
     portsHint: "Running services pick up the new ports when restarted.",
     httpPort: "Apache (HTTP)",
-    mariadbPort: "MariaDB",
+    mariadbPort: "MariaDB / MySQL",
     savePorts: "Save ports",
     portsSaved: "Ports saved.",
     folders: "Folders",

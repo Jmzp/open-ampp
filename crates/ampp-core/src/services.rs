@@ -1,4 +1,4 @@
-//! Starting, stopping and supervising Apache, PHP (FastCGI) and MariaDB.
+//! Starting, stopping and supervising Apache, PHP (FastCGI) and MariaDB or MySQL.
 
 use std::collections::HashMap;
 use std::fs;
@@ -92,13 +92,13 @@ impl Unit {
         }
     }
 
-    /// Order in which units stop: Apache first, MariaDB last.
+    /// Order in which units stop: Apache first, the database last.
     fn stop_rank(&self) -> u8 {
         match self {
             Unit::Service(Tool::Apache) => 0,
             Unit::Php(_) => 1,
             Unit::Service(Tool::Php) => 2,
-            Unit::Service(Tool::Mariadb) => 3,
+            Unit::Service(Tool::Mariadb | Tool::Mysql) => 3,
         }
     }
 }
@@ -224,6 +224,16 @@ impl Supervisor {
     }
 
     async fn start_inner(&self, tool: Tool, state: &State) -> Result<()> {
+        if tool.is_database() && tool != state.database {
+            let other = state.database;
+            return Err(Error::ServiceFailed {
+                tool,
+                reason: tr!(
+                    "la base de datos en uso es {other}. Activa una versión de {tool} en Versiones para cambiar.",
+                    "the database in use is {other}. Activate a {tool} version in Versions to switch."
+                ),
+            });
+        }
         let id = state.active.get(&tool).ok_or(Error::NoActiveVersion(tool))?;
         let inst = install::locate(&self.paths, tool, id)?;
         let unit = Unit::Service(tool);
@@ -335,15 +345,15 @@ impl Supervisor {
             return;
         };
         let graceful =
-            if unit.tool() == Tool::Mariadb { mariadb_shutdown_command(&running.inst, running.port) } else { None };
+            if unit.tool().is_database() { db_shutdown_command(&running.inst, running.port) } else { None };
         terminate(&mut running.child, graceful).await;
         let _ = fs::remove_file(self.pid_file(unit));
     }
 
-    /// Starts in dependency order: PHP and MariaDB before Apache.
+    /// Starts in dependency order: PHP and the database in use (MariaDB or MySQL) before Apache.
     pub async fn start_all(&self, state: &State) -> Vec<(Tool, Error)> {
         let mut failures = Vec::new();
-        for tool in [Tool::Php, Tool::Mariadb, Tool::Apache] {
+        for tool in [Tool::Php, state.database, Tool::Apache] {
             if state.active.contains_key(&tool) {
                 if let Err(e) = self.start(tool, state).await {
                     failures.push((tool, e));
@@ -354,7 +364,7 @@ impl Supervisor {
     }
 
     pub async fn stop_all(&self) {
-        for tool in [Tool::Apache, Tool::Php, Tool::Mariadb] {
+        for tool in [Tool::Apache, Tool::Php, Tool::Mariadb, Tool::Mysql] {
             let _ = self.stop(tool).await;
         }
     }
@@ -401,10 +411,11 @@ impl Supervisor {
         let _ = nix::sys::signal::killpg(nix::unistd::Pid::from_raw(rec.pid as i32), nix::sys::signal::Signal::SIGTERM);
         #[cfg(windows)]
         {
-            let graceful = (tool == Tool::Mariadb)
+            let graceful = tool
+                .is_database()
                 .then(|| install::locate(&self.paths, tool, &rec.id).ok())
                 .flatten()
-                .and_then(|inst| mariadb_shutdown_command(&inst, rec.port));
+                .and_then(|inst| db_shutdown_command(&inst, rec.port));
             match graceful {
                 Some(mut cmd) => {
                     let _ = cmd.status().await;
@@ -509,16 +520,65 @@ impl Supervisor {
                 }
                 Ok(Launch { program, args, env: Vec::new(), port: state.ports.http })
             }
-            Tool::Mariadb => {
-                let program = inst.mariadbd().ok_or_else(|| missing("mariadbd"))?;
+            Tool::Mariadb | Tool::Mysql => {
+                let daemon = if inst.tool == Tool::Mysql { "mysqld" } else { "mariadbd" };
+                let program = inst.db_server().ok_or_else(|| missing(daemon))?;
                 let port = state.ports.mariadb;
-                let datadir = self.paths.mariadb_data(&inst.minor_version());
+                let datadir = self.paths.db_data(inst.tool, &inst.minor_version());
                 let conf = config::write_mariadb(&self.paths, inst, port, &datadir)?;
-                self.init_mariadb(inst, &datadir, port).await?;
+                if inst.tool == Tool::Mysql {
+                    self.init_mysql(inst, &program, &conf, &datadir).await?;
+                } else {
+                    self.init_mariadb(inst, &datadir, port).await?;
+                }
                 // `--defaults-file` must be the first argument.
                 Ok(Launch { program, args: vec![format!("--defaults-file={}", path_arg(&conf))], env: Vec::new(), port })
             }
         }
+    }
+
+    /// Initializes a MySQL datadir the first time, with a passwordless root (it only listens
+    /// on 127.0.0.1), like MariaDB's.
+    async fn init_mysql(&self, inst: &Installation, mysqld: &Path, conf: &Path, datadir: &Path) -> Result<()> {
+        if datadir.join("mysql").is_dir() {
+            return Ok(());
+        }
+        let tool = Tool::Mysql;
+        // mysqld creates the datadir itself and refuses one that is not empty.
+        if datadir.exists() {
+            fs::remove_dir_all(datadir).at(datadir)?;
+        }
+        if let Some(parent) = datadir.parent() {
+            fs::create_dir_all(parent).at(parent)?;
+        }
+        let log_path = self.log_file(tool);
+        let log = open_log(&log_path)?;
+        let mut cmd = Command::new(mysqld);
+        // `--defaults-file` must be the first argument; the server log goes to `log-error`.
+        cmd.arg(format!("--defaults-file={}", path_arg(conf)))
+            .arg("--initialize-insecure")
+            .current_dir(&inst.root)
+            .stdin(Stdio::null())
+            .stdout(log.try_clone().at(&log_path)?)
+            .stderr(log);
+        #[cfg(windows)]
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        let status = cmd.status().await.at(mysqld)?;
+        if !status.success() || !datadir.join("mysql").is_dir() {
+            // Never leave a half-initialized datadir: the next attempt must start from scratch.
+            let _ = fs::remove_dir_all(datadir);
+            return Err(Error::ServiceFailed {
+                tool,
+                reason: {
+                    let log = tail(&log_path, LOG_TAIL_ON_ERROR);
+                    tr!(
+                        "mysqld --initialize-insecure falló ({status}).\n{log}",
+                        "mysqld --initialize-insecure failed ({status}).\n{log}"
+                    )
+                },
+            });
+        }
+        Ok(())
     }
 
     /// Initializes the datadir the first time. Root has no password (it only listens on 127.0.0.1).
@@ -572,8 +632,8 @@ impl Supervisor {
     }
 }
 
-/// The official Windows builds of Apache and PHP need the Visual C++ runtime; without it they exit
-/// with a cryptic "DLL not found" error, so check for it up front.
+/// The official Windows builds of Apache, PHP and MySQL need the Visual C++ runtime; without it
+/// they exit with a cryptic "DLL not found" error, so check for it up front.
 fn check_runtime(tool: Tool) -> Result<()> {
     if !cfg!(windows) || tool == Tool::Mariadb {
         return Ok(());
@@ -623,8 +683,8 @@ fn spawn(launch: &Launch, log_path: &Path) -> Result<Child> {
     cmd.spawn().at(&launch.program)
 }
 
-fn mariadb_shutdown_command(inst: &Installation, port: u16) -> Option<Command> {
-    let admin = inst.mariadb_admin()?;
+fn db_shutdown_command(inst: &Installation, port: u16) -> Option<Command> {
+    let admin = inst.db_admin()?;
     let mut cmd = Command::new(admin);
     cmd.args(["--protocol=tcp", "-h", "127.0.0.1", "-P", &port.to_string(), "-u", "root", "shutdown"])
         .stdin(Stdio::null())
@@ -647,7 +707,7 @@ async fn terminate(child: &mut Child, graceful: Option<Command>) {
     }
     #[cfg(windows)]
     {
-        // Windows has no SIGTERM: MariaDB is shut down with mariadb-admin; the rest keep no state.
+        // Windows has no SIGTERM: the database is shut down with its admin tool; the rest keep no state.
         match graceful {
             Some(mut cmd) => {
                 let _ = cmd.status().await;
@@ -702,6 +762,7 @@ fn expected_process_names(tool: Tool) -> &'static [&'static str] {
         Tool::Apache => &["httpd"],
         Tool::Php => &["php-fpm", "php-cgi"],
         Tool::Mariadb => &["mariadbd", "mysqld"],
+        Tool::Mysql => &["mysqld"],
     }
 }
 
