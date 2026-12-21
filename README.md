@@ -122,7 +122,7 @@ ampp list                   # installed and available versions
 ampp install php            # latest PHP; also: ampp install mariadb 11.4.14, ampp install phpmyadmin
 ampp upgrade                # move installed versions to their newest patch release
 ampp use php 8.3.36         # active version
-ampp use mysql 8.4.13       # switch from MariaDB to MySQL (stop MariaDB first)
+ampp use mysql 8.4.13.1      # switch from MariaDB to MySQL (stop MariaDB first)
 ampp project add blog ~/sites/blog/public --php 8.2   # http://blog.localhost:8080
 ampp project ls             # also: ampp project rm blog
 ampp project add shop ~/sites/shop --https            # https://shop.localhost:8443
@@ -244,7 +244,7 @@ Apache, MariaDB and PHP have no official portable builds for macOS or Linux, so 
 WORK=/tmp/ampp-build binaries/build-apache.sh dist
 WORK=/tmp/ampp-build binaries/build-mariadb.sh 11.4.14 dist   # needs cmake ≥ 3.23 and bison ≥ 3
 WORK=/tmp/ampp-build binaries/build-php.sh 8.4 dist          # a minor resolves to its newest patch
-WORK=/tmp/ampp-build binaries/repack-mysql.sh 8.4.13 macos-arm64 dist   # Linux targets: on that arch, AlmaLinux 8
+WORK=/tmp/ampp-build binaries/repack-mysql.sh 8.4.13.1 macos-arm64 dist   # Linux targets: on that arch, AlmaLinux 8
 GH_TOKEN=$(gh auth token) python3 catalog/generate.py         # then refresh the catalog
 ```
 
