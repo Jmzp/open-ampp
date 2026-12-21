@@ -116,11 +116,11 @@ jobs:
         version: ["8.4.13.1"]
         # One job per target, so a missing archive does not hide the others. Linux packages
         # bundle libaio and libnuma from AlmaLinux 8, so each is repackaged on its own
-        # architecture; macOS and Windows archives are only trimmed or renamed.
+        # architecture; macOS and Windows archives are only trimmed or renamed. Oracle builds
+        # MySQL 8.4 for Apple Silicon only, so there is no macos-x64 target.
         platform:
           - { runner: ubuntu-24.04, container: "almalinux:8", target: linux-x64 }
           - { runner: ubuntu-24.04-arm, container: "almalinux:8", target: linux-arm64 }
-          - { runner: ubuntu-24.04, container: "almalinux:8", target: macos-x64 }
           - { runner: ubuntu-24.04, container: "almalinux:8", target: macos-arm64 }
           - { runner: ubuntu-24.04, container: "almalinux:8", target: windows-x64 }
     runs-on: ${{ matrix.platform.runner }}

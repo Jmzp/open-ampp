@@ -75,6 +75,7 @@ mysql_candidates() {
   case "$target" in
     linux-x64) echo "mysql-$v-linux-glibc2.28-x86_64-minimal.tar.xz mysql-$v-linux-glibc2.17-x86_64-minimal.tar.xz" ;;
     linux-arm64) echo "mysql-$v-linux-glibc2.28-aarch64-minimal.tar.xz mysql-$v-linux-glibc2.28-aarch64.tar.xz" ;;
+    # Oracle has no Intel macOS build of MySQL 8.4 any more; kept in case a series brings it back.
     macos-x64) echo "mysql-$v-macos26-x86_64.tar.gz mysql-$v-macos15-x86_64.tar.gz mysql-$v-macos14-x86_64.tar.gz" ;;
     macos-arm64) echo "mysql-$v-macos26-arm64.tar.gz mysql-$v-macos15-arm64.tar.gz mysql-$v-macos14-arm64.tar.gz" ;;
     windows-x64) echo "mysql-$v-winx64.zip" ;;

@@ -45,9 +45,11 @@ Open AMPP es una alternativa moderna a XAMPP / MAMP / LAMPP. Abres la app, elige
 | **PHP** 8.2 · 8.3 · 8.4 · 8.5 · 8.6 | ✅ | ✅ | ✅ |
 | **PHP 7** 7.2 · 7.4 (antiguas, sin soporte) | ✅ | — | — |
 | **MariaDB** 10.11 · 11.4 · 11.8 · 12.3 (LTS) | ✅ | ✅ | ✅ |
-| **MySQL** 8.4 (LTS), en lugar de MariaDB | ✅ | ✅ | ✅ |
+| **MySQL** 8.4 (LTS), en lugar de MariaDB | ✅ | solo Apple Silicon ¹ | ✅ |
 | **Apache** 2.4 | ✅ | ✅ | ✅ |
 | **phpMyAdmin** · **Composer** | ✅ | ✅ | ✅ |
+
+¹ Oracle publica MySQL 8.4 solo para Apple Silicon. En un Mac Intel funciona `brew install mysql@8.4`: Open AMPP lo detecta.
 
 > [!IMPORTANT]
 > **Requisito en Windows: Microsoft Visual C++ Redistributable (x64).** En Windows se usan los binarios oficiales (php.net, mariadb.org, Apache Lounge), que dependen de él. La mayoría de los equipos ya lo tienen; si no, Open AMPP te avisa al iniciar los servicios.
