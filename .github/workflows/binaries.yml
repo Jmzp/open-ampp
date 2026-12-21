@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ["10.11.19", "11.4.13", "11.8.9", "12.3.3"]
+        version: ["10.11.20", "11.4.14", "11.8.10", "12.3.4"]
         platform:
           - { runner: macos-15, container: "" }
           - { runner: macos-15-intel, container: "" }
@@ -88,7 +88,7 @@ jobs:
       max-parallel: 6
       matrix:
         # Each minor resolves to its latest patch release at build time (see build-php.sh).
-        version: ["8.2", "8.3", "8.4", "8.5"]
+        version: ["8.2", "8.3", "8.4", "8.5", "8.6"]
         # static-php-cli links Linux builds statically against musl, so no old-glibc container is needed.
         runner: [macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
