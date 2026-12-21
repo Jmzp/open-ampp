@@ -31,6 +31,11 @@ PHP_LEGACY_WINDOWS = [
     ("7.4.33", "php-7.4.33-Win32-vc15-x64.zip", "cdbb85b45f38f282f05764ca08648b5f92db99c75b2fb3848eb4a559f6553b48"),
 ]
 MARIADB_LTS = ["10.11", "11.4", "11.8", "12.3"]
+# What app builds up to 0.3.0 can read in `packages`: they reject the whole catalog on any
+# other tool or archive format, so packages outside this set go in `more_packages`, a key
+# those builds ignore and newer ones merge into `packages`.
+LEGACY_TOOLS = {"apache", "mariadb", "php"}
+LEGACY_ARCHIVES = {"zip", "tar-gz"}
 
 
 def get(url):
@@ -168,8 +173,13 @@ def main():
 
     extras = [e for e in (phpmyadmin(), composer()) if e]
 
-    MANIFEST.write_text(json.dumps({"schema": 1, "packages": packages, "extras": extras}, indent=2) + "\n")
-    print(f"wrote {len(packages)} packages and {len(extras)} tools to {MANIFEST}")
+    legacy = [p for p in packages if p["tool"] in LEGACY_TOOLS and p["archive"] in LEGACY_ARCHIVES]
+    more = [p for p in packages if p not in legacy]
+    manifest = {"schema": 1, "packages": legacy, "extras": extras}
+    if more:
+        manifest["more_packages"] = more
+    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"wrote {len(packages)} packages ({len(more)} in more_packages) and {len(extras)} tools to {MANIFEST}")
 
 
 if __name__ == "__main__":
