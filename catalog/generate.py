@@ -21,7 +21,7 @@ MANIFEST = Path(__file__).with_name("manifest.json")
 UA = {"User-Agent": "Mozilla/5.0 (open-ampp catalog generator)"}
 REPO = "Jmzp/open-ampp"
 
-PHP_MINORS = ["8.2", "8.3", "8.4", "8.5"]
+PHP_MINORS = ["8.2", "8.3", "8.4", "8.5", "8.6"]
 # End-of-life PHP 7 releases for old projects, Windows only: static-php-cli (our macOS and Linux
 # builds) does not support PHP 7. They are final, so the archived php.net zips are pinned with
 # the SHA-256 that php.net published (its sha256sum.txt no longer lists them). php.net archived
@@ -67,7 +67,9 @@ def php_windows():
     base = "https://downloads.php.net/~windows/releases/"
     # Rebuilds of a release carry a build number (php-8.4.27-1-nts-...) and replace the
     # original zip, which then 404s; the highest build of each version wins.
-    rows = re.findall(r"([0-9a-f]{64}) \*(php-([\d.]+)(?:-(\d+))?-nts-Win32-vs1[67]-x64\.zip)",
+    # The compiler tag follows the Visual Studio release: vs16 (8.2, 8.3), vs17 (8.4, 8.5),
+    # vs18 (8.6).
+    rows = re.findall(r"([0-9a-f]{64}) \*(php-([\d.]+)(?:-(\d+))?-nts-Win32-vs1[6-8]-x64\.zip)",
                       get(base + "sha256sum.txt"))
     by_version, build = {}, {}
     for sha, name, v, b in rows:

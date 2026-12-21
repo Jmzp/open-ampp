@@ -582,7 +582,9 @@ fn check_runtime(tool: Tool) -> Result<()> {
     if system.join("System32").join("vcruntime140.dll").exists() {
         return Ok(());
     }
-    let url = "https://aka.ms/vs/17/release/vc_redist.x64.exe";
+    // Microsoft's permalink to the newest v14 runtime: PHP 8.6 is built with Visual Studio 2026
+    // (vs18), which needs a newer runtime than the Visual Studio 2022 link used to give.
+    let url = "https://aka.ms/vc14/vc_redist.x64.exe";
     Err(Error::ServiceFailed {
         tool,
         reason: tr!(
