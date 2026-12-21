@@ -3,43 +3,43 @@
   "packages": [
     {
       "tool": "apache",
-      "version": "2.4.69",
+      "version": "2.4.72",
       "os": "linux",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-apache-2.4.69/apache-2.4.69-linux-arm64.tar.gz",
-      "sha256": "4948ce31a4ac5357f123602e494fb753c761a313a8a0614aaa8b19272522f92b",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-apache-2.4.72/apache-2.4.72-linux-arm64.tar.gz",
+      "sha256": "18f14cb76dc98a7ae18a70e5a8178f967d095d3efc1797766962c0da96537731",
       "archive": "tar-gz",
-      "size": 8356796
+      "size": 8359928
     },
     {
       "tool": "apache",
-      "version": "2.4.69",
+      "version": "2.4.72",
       "os": "linux",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-apache-2.4.69/apache-2.4.69-linux-x64.tar.gz",
-      "sha256": "01b19d1306ad6c172f34c3672cbaf354f08136486694396688377e9b2681e265",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-apache-2.4.72/apache-2.4.72-linux-x64.tar.gz",
+      "sha256": "b20e059d5fbff4d11508d51f0c58ec7faa3a3da767ce0614c4fc600d40cb18ab",
       "archive": "tar-gz",
-      "size": 7619796
+      "size": 7615947
     },
     {
       "tool": "apache",
-      "version": "2.4.69",
+      "version": "2.4.72",
       "os": "macos",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-apache-2.4.69/apache-2.4.69-macos-arm64.tar.gz",
-      "sha256": "cc9ad24425e47741947f731fd68d6737224a0ac239125bf34a75b825920993ab",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-apache-2.4.72/apache-2.4.72-macos-arm64.tar.gz",
+      "sha256": "c35e321532ecf94c6720321ce3e789bd96efeb6cc18750b6f862f43ba17a4b36",
       "archive": "tar-gz",
-      "size": 6826496
+      "size": 6825835
     },
     {
       "tool": "apache",
-      "version": "2.4.69",
+      "version": "2.4.72",
       "os": "macos",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-apache-2.4.69/apache-2.4.69-macos-x64.tar.gz",
-      "sha256": "8d94b85f9f5900fe5b5f6296c48df2e1da330945a8fffb6629f9f8078ebe8e55",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-apache-2.4.72/apache-2.4.72-macos-x64.tar.gz",
+      "sha256": "c500a17ab74c6d1b3d7d1b11e67c9d9cc3efbd697e0320e8b11140577b9d6413",
       "archive": "tar-gz",
-      "size": 6411388
+      "size": 6416208
     },
     {
       "tool": "apache",
@@ -53,93 +53,93 @@
     },
     {
       "tool": "mariadb",
-      "version": "10.11.19",
+      "version": "10.11.20",
       "os": "linux",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-10.11.19/mariadb-10.11.19-linux-arm64.tar.gz",
-      "sha256": "280e61d324f182ecc87a0d871c375bd7f3ea6f31df6a4e6c583b9f3f44e9c569",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-10.11.20/mariadb-10.11.20-linux-arm64.tar.gz",
+      "sha256": "e9080021d60a43529a9e7ac93a7a35098f8330416d86ab4f94b324cd6057d48d",
       "archive": "tar-gz",
-      "size": 99413987
+      "size": 99564674
     },
     {
       "tool": "mariadb",
-      "version": "11.4.13",
+      "version": "11.4.14",
       "os": "linux",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.4.13/mariadb-11.4.13-linux-arm64.tar.gz",
-      "sha256": "eaca7d1a9de7163d229fbe739c066995fb8d752d6077460532a7b22e52ada437",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.4.14/mariadb-11.4.14-linux-arm64.tar.gz",
+      "sha256": "9c5a025ff57a12e23f1be22cff7377f9058acf68386d1f70d5158a776da65cc7",
       "archive": "tar-gz",
-      "size": 101864867
+      "size": 102036596
     },
     {
       "tool": "mariadb",
-      "version": "11.8.9",
+      "version": "11.8.10",
       "os": "linux",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.8.9/mariadb-11.8.9-linux-arm64.tar.gz",
-      "sha256": "5f510ea2fa4eaad388b619258847107a2b880b988dcef5cb5c8b6c0e58d2cad9",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.8.10/mariadb-11.8.10-linux-arm64.tar.gz",
+      "sha256": "2207ef6c5d9e80642f10e567234218c7016274af55b8393fde74bc64e8f1ee28",
       "archive": "tar-gz",
-      "size": 108300219
+      "size": 108582546
     },
     {
       "tool": "mariadb",
-      "version": "12.3.3",
+      "version": "12.3.4",
       "os": "linux",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-12.3.3/mariadb-12.3.3-linux-arm64.tar.gz",
-      "sha256": "3b6aa593cf8a29382f80b74da7654fffa6f43bf261287af4f794666fa4d25383",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-12.3.4/mariadb-12.3.4-linux-arm64.tar.gz",
+      "sha256": "6fe090c5610d0bd8ff6b66e8bcb5b154e8b818af619829bd958bfacf47b0dc49",
       "archive": "tar-gz",
-      "size": 109069185
+      "size": 109375490
     },
     {
       "tool": "mariadb",
-      "version": "10.11.19",
+      "version": "10.11.20",
       "os": "linux",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-10.11.19/mariadb-10.11.19-linux-x64.tar.gz",
-      "sha256": "a334a8fd0c21a715dea781c9f96537508289cbb0066510ea94e8a4bc5cc3b173",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-10.11.20/mariadb-10.11.20-linux-x64.tar.gz",
+      "sha256": "dbe1c2a045de0f0117a40423923eb8b633a660f6b745bdcefd67b158b77f1eef",
       "archive": "tar-gz",
-      "size": 94241544
+      "size": 94401757
     },
     {
       "tool": "mariadb",
-      "version": "11.4.13",
+      "version": "11.4.14",
       "os": "linux",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.4.13/mariadb-11.4.13-linux-x64.tar.gz",
-      "sha256": "4083a7b1954ad56d2ff8d1a529b19cdf58aa63aad12eba5fffcd4f6711492368",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.4.14/mariadb-11.4.14-linux-x64.tar.gz",
+      "sha256": "16aba333c3f5ac6c6a613764c5945ececaf134aa1be0c84c195cb0af9df7c60b",
       "archive": "tar-gz",
-      "size": 96434474
+      "size": 96626092
     },
     {
       "tool": "mariadb",
-      "version": "11.8.9",
+      "version": "11.8.10",
       "os": "linux",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.8.9/mariadb-11.8.9-linux-x64.tar.gz",
-      "sha256": "0ac2d4b28f8e30be3ec62dbb2fd527c29ede85bdf2dedaee88a02042036b998f",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.8.10/mariadb-11.8.10-linux-x64.tar.gz",
+      "sha256": "932b9d1eaa2b8adb3a07797d01fcce4305dfd8fde74b02b10667c204c8b3fcc8",
       "archive": "tar-gz",
-      "size": 102281493
+      "size": 102611286
     },
     {
       "tool": "mariadb",
-      "version": "12.3.3",
+      "version": "12.3.4",
       "os": "linux",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-12.3.3/mariadb-12.3.3-linux-x64.tar.gz",
-      "sha256": "cb54cf3f866f54ff172b8c76575b6e20c29ae8048d6dcdf2df63fd64b0628043",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-12.3.4/mariadb-12.3.4-linux-x64.tar.gz",
+      "sha256": "dfb7414d7fcdf430267325d10c4499ccda9a3674d4fa0aeb901c527ae249b89d",
       "archive": "tar-gz",
-      "size": 103132397
+      "size": 103450168
     },
     {
       "tool": "mariadb",
-      "version": "10.11.19",
+      "version": "10.11.20",
       "os": "macos",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-10.11.19/mariadb-10.11.19-macos-arm64.tar.gz",
-      "sha256": "eae38245e4d285e24d09f8d3735e86c1f387cec1940151cc68fa17e97cb42c3d",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-10.11.20/mariadb-10.11.20-macos-arm64.tar.gz",
+      "sha256": "8933ffbf7db07cfd835b6528f0a942e3a1bfac8cb1813e70e95fbda3a380a1fd",
       "archive": "tar-gz",
-      "size": 87445232
+      "size": 87617851
     },
     {
       "tool": "mariadb",
@@ -153,63 +153,63 @@
     },
     {
       "tool": "mariadb",
-      "version": "11.8.9",
+      "version": "11.8.10",
       "os": "macos",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.8.9/mariadb-11.8.9-macos-arm64.tar.gz",
-      "sha256": "536a2494af5ec93866f9ca9d774e8a6f5e7aeada5c5039289e0925497f3bdb13",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.8.10/mariadb-11.8.10-macos-arm64.tar.gz",
+      "sha256": "3350c4e9bcd60f199531c680233e7a2469df6dce4d3f4e9e8d89c7ffa0796961",
       "archive": "tar-gz",
-      "size": 95107578
+      "size": 95420217
     },
     {
       "tool": "mariadb",
-      "version": "12.3.3",
+      "version": "12.3.4",
       "os": "macos",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-12.3.3/mariadb-12.3.3-macos-arm64.tar.gz",
-      "sha256": "708b2c6c3b913c103e7b06967726418f90465f2fea47a25fb52366d97b6399a4",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-12.3.4/mariadb-12.3.4-macos-arm64.tar.gz",
+      "sha256": "b80fd20b88d5b7a99ac63881d9d3e58798eaa8d31992dfb6f99457e2db23244c",
       "archive": "tar-gz",
-      "size": 95944643
+      "size": 96250902
     },
     {
       "tool": "mariadb",
-      "version": "10.11.19",
+      "version": "10.11.20",
       "os": "macos",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-10.11.19/mariadb-10.11.19-macos-x64.tar.gz",
-      "sha256": "748716599c3dd9b780f8659a792c339734995ee4ba12b24a5f0597fc5219ab98",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-10.11.20/mariadb-10.11.20-macos-x64.tar.gz",
+      "sha256": "78c152f1bcf1c17273176f392eaba081de8173ee23e2b227cd00edb8475731af",
       "archive": "tar-gz",
-      "size": 84500993
+      "size": 84672666
     },
     {
       "tool": "mariadb",
-      "version": "11.4.13",
+      "version": "11.4.14",
       "os": "macos",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.4.13/mariadb-11.4.13-macos-x64.tar.gz",
-      "sha256": "824cbfa6f1f81f9cbe5570888390e1f45d2da933da87dcd84d68acce73e1f436",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.4.14/mariadb-11.4.14-macos-x64.tar.gz",
+      "sha256": "5cc3a5044b6196ce200ca33ba6040afe08067deecffd1b84091925264ae8d57a",
       "archive": "tar-gz",
-      "size": 86265954
+      "size": 86491575
     },
     {
       "tool": "mariadb",
-      "version": "11.8.9",
+      "version": "11.8.10",
       "os": "macos",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.8.9/mariadb-11.8.9-macos-x64.tar.gz",
-      "sha256": "f4b193dbe9c98d4ae861d89e09c23e13ec24efb2de15fd7e13291a70cc7b4823",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.8.10/mariadb-11.8.10-macos-x64.tar.gz",
+      "sha256": "61bc11ce48d9a3d5fa670da2ce4e5286efe2eaa259b85dc1bfecfb58950719b4",
       "archive": "tar-gz",
-      "size": 91415994
+      "size": 91752312
     },
     {
       "tool": "mariadb",
-      "version": "12.3.3",
+      "version": "12.3.4",
       "os": "macos",
       "arch": "x64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-12.3.3/mariadb-12.3.3-macos-x64.tar.gz",
-      "sha256": "d3e4939307eb11a54e213b5499e5c0e3829918fc6f55792ae6978367e2ba082e",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-12.3.4/mariadb-12.3.4-macos-x64.tar.gz",
+      "sha256": "a1495c0cdadaaf9de1103dcba246746c1ca3dcd27ffddfd8386bf3973589d9c6",
       "archive": "tar-gz",
-      "size": 92441057
+      "size": 92795255
     },
     {
       "tool": "mariadb",
