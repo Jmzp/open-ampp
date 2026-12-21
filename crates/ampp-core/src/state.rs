@@ -17,6 +17,10 @@ pub struct State {
     pub installed: BTreeMap<Tool, Vec<String>>,
     /// Default version per tool.
     pub active: BTreeMap<Tool, String>,
+    /// Database server in use (MariaDB or MySQL). Both use the same port and socket, so only
+    /// this one is started; the other keeps its active version for when the user switches back.
+    #[serde(deserialize_with = "database_tool")]
+    pub database: Tool,
     pub ports: Ports,
     pub projects: Vec<Project>,
     /// User PHP settings, shared by every version.
@@ -36,6 +40,15 @@ where
         .into_iter()
         .filter_map(|(k, v)| serde_json::from_value(serde_json::Value::String(k)).ok().map(|e| (e, v)))
         .collect())
+}
+
+/// Anything but a database server (or a tool this build does not know) falls back to MariaDB.
+fn database_tool<'de, D>(d: D) -> std::result::Result<Tool, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let raw = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value::<Tool>(raw).ok().filter(|t| t.is_database()).unwrap_or(Tool::Mariadb))
 }
 
 /// Applied on top of the base `php.ini`: in a `php.ini` the last definition wins.
@@ -68,6 +81,7 @@ impl PhpSettings {
 pub struct Ports {
     pub http: u16,
     pub https: u16,
+    /// Database port, for MariaDB or MySQL (the name predates MySQL support).
     pub mariadb: u16,
     /// Base for PHP FastCGI: each version uses `php_fcgi_base + major*10 + minor`.
     pub php_fcgi_base: u16,
@@ -97,6 +111,7 @@ impl Default for State {
         Self {
             installed: BTreeMap::new(),
             active: BTreeMap::new(),
+            database: Tool::Mariadb,
             ports: Ports::default(),
             projects: Vec::new(),
             php: PhpSettings::default(),
@@ -116,7 +131,8 @@ impl State {
         }
     }
 
-    /// Records an installed version; it becomes active if there is no active one.
+    /// Records an installed version; it becomes active if there is no active one. A database
+    /// server becomes the one in use if the current one has no version.
     pub fn mark_installed(&mut self, tool: Tool, version: &str) {
         let versions = self.installed.entry(tool).or_default();
         if !versions.iter().any(|v| v == version) {
@@ -124,6 +140,14 @@ impl State {
             versions.sort_by(|a, b| compare_versions(b, a));
         }
         self.active.entry(tool).or_insert_with(|| version.to_string());
+        if tool.is_database() && !self.active.contains_key(&self.database) {
+            self.database = tool;
+        }
+    }
+
+    /// Active version of the database server in use, if any.
+    pub fn active_database(&self) -> Option<(Tool, &str)> {
+        self.active.get(&self.database).map(|v| (self.database, v.as_str()))
     }
 
     /// Removes a version; if it was active, the newest remaining one becomes active.
@@ -140,6 +164,12 @@ impl State {
                 None => self.active.remove(&tool),
             };
         }
+        // With no version left, switch to the other database server if it has one.
+        if tool == self.database && !self.active.contains_key(&tool) {
+            if let Some(other) = Tool::DATABASES.into_iter().find(|t| self.active.contains_key(t)) {
+                self.database = other;
+            }
+        }
     }
 
     pub fn set_active(&mut self, tool: Tool, version: &str) -> Result<()> {
@@ -148,6 +178,10 @@ impl State {
             return Err(Error::NotInstalled { tool, version: version.to_string() });
         }
         self.active.insert(tool, version.to_string());
+        // Choosing a MariaDB or MySQL version also chooses that server.
+        if tool.is_database() {
+            self.database = tool;
+        }
         Ok(())
     }
 
@@ -207,6 +241,48 @@ mod tests {
         state.mark_uninstalled(Tool::Php, "8.1.30");
         assert!(!state.active.contains_key(&Tool::Php));
         assert!(!state.installed.contains_key(&Tool::Php));
+    }
+
+    #[test]
+    fn one_database_server_is_in_use() {
+        let mut state = State::default();
+        assert_eq!(state.database, Tool::Mariadb);
+        assert_eq!(state.active_database(), None);
+
+        // The first database server installed is the one in use, whichever it is.
+        state.mark_installed(Tool::Mysql, "8.4.13");
+        assert_eq!(state.active_database(), Some((Tool::Mysql, "8.4.13")));
+        // Installing the other one does not switch.
+        state.mark_installed(Tool::Mariadb, "11.4.14");
+        assert_eq!(state.database, Tool::Mysql);
+        // Activating a version switches, and the other server keeps its active version.
+        state.set_active(Tool::Mariadb, "11.4.14").unwrap();
+        assert_eq!(state.active_database(), Some((Tool::Mariadb, "11.4.14")));
+        assert_eq!(state.active[&Tool::Mysql], "8.4.13");
+        // Activating PHP does not touch it.
+        state.mark_installed(Tool::Php, "8.4.1");
+        state.set_active(Tool::Php, "8.4.1").unwrap();
+        assert_eq!(state.database, Tool::Mariadb);
+        // Removing the last MariaDB falls back to MySQL.
+        state.mark_uninstalled(Tool::Mariadb, "11.4.14");
+        assert_eq!(state.active_database(), Some((Tool::Mysql, "8.4.13")));
+        state.mark_uninstalled(Tool::Mysql, "8.4.13");
+        assert_eq!(state.active_database(), None);
+    }
+
+    #[test]
+    fn database_field_is_tolerant() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("state.json");
+        // State files from before MySQL support have no `database`: MariaDB.
+        fs::write(&path, r#"{"active":{"mariadb":"11.4.13"}}"#).unwrap();
+        assert_eq!(State::load(&path).unwrap().active_database(), Some((Tool::Mariadb, "11.4.13")));
+        for odd in [r#""php""#, r#""postgres""#, "3"] {
+            fs::write(&path, format!(r#"{{"database":{odd}}}"#)).unwrap();
+            assert_eq!(State::load(&path).unwrap().database, Tool::Mariadb, "{odd}");
+        }
+        fs::write(&path, r#"{"database":"mysql"}"#).unwrap();
+        assert_eq!(State::load(&path).unwrap().database, Tool::Mysql);
     }
 
     #[test]

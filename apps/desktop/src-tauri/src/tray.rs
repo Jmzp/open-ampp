@@ -68,7 +68,15 @@ async fn refresh(app: &AppHandle, tray: &tauri::tray::TrayIcon<Wry>, summary: &M
     let Some(state) = app.try_state::<AppState>() else {
         return;
     };
-    let statuses = state.supervisor.status().await;
+    // Of MariaDB and MySQL, only the one in use counts, unless the other is running.
+    let database = state.snapshot().database;
+    let statuses: Vec<_> = state
+        .supervisor
+        .status()
+        .await
+        .into_iter()
+        .filter(|s| !s.tool.is_database() || s.tool == database || s.running)
+        .collect();
     let running = statuses.iter().filter(|s| s.running).count();
     let text = match running {
         0 => tr!("Servicios detenidos", "Services stopped"),

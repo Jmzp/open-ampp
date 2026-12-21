@@ -12,16 +12,25 @@ pub enum Tool {
     Apache,
     Php,
     Mariadb,
+    /// Alternative to MariaDB: only one of the two runs at a time (see `State::database`).
+    Mysql,
 }
 
 impl Tool {
-    pub const ALL: [Tool; 3] = [Tool::Apache, Tool::Php, Tool::Mariadb];
+    pub const ALL: [Tool; 4] = [Tool::Apache, Tool::Php, Tool::Mariadb, Tool::Mysql];
+    /// Database servers. They share the port and the socket, so only one runs at a time.
+    pub const DATABASES: [Tool; 2] = [Tool::Mariadb, Tool::Mysql];
+
+    pub fn is_database(self) -> bool {
+        Self::DATABASES.contains(&self)
+    }
 
     pub fn as_str(self) -> &'static str {
         match self {
             Tool::Apache => "apache",
             Tool::Php => "php",
             Tool::Mariadb => "mariadb",
+            Tool::Mysql => "mysql",
         }
     }
 
@@ -31,6 +40,7 @@ impl Tool {
             Tool::Apache => "Apache",
             Tool::Php => "PHP",
             Tool::Mariadb => "MariaDB",
+            Tool::Mysql => "MySQL",
         }
     }
 }
@@ -47,7 +57,7 @@ impl std::fmt::Display for Tool {
 /// <root>/
 /// ├── bin/<tool>/<version>/
 /// ├── config/<tool>/<version>/
-/// ├── data/mariadb/<major>/
+/// ├── data/mariadb/<major>/  data/mysql/<major>/
 /// ├── logs/  run/  certs/
 /// └── state.json
 /// ```
@@ -84,7 +94,13 @@ impl AppPaths {
     }
 
     pub fn mariadb_data(&self, major: &str) -> PathBuf {
-        self.root.join("data").join("mariadb").join(major)
+        self.db_data(Tool::Mariadb, major)
+    }
+
+    /// Data directory of a database server series. MariaDB and MySQL never share one: their
+    /// on-disk formats are not compatible.
+    pub fn db_data(&self, tool: Tool, major: &str) -> PathBuf {
+        self.root.join("data").join(tool.as_str()).join(major)
     }
 
     pub fn logs(&self) -> PathBuf {
@@ -120,7 +136,9 @@ impl AppPaths {
             dirs.push(self.root.join("bin").join(tool.as_str()));
             dirs.push(self.root.join("config").join(tool.as_str()));
         }
-        dirs.push(self.root.join("data").join("mariadb"));
+        for tool in Tool::DATABASES {
+            dirs.push(self.root.join("data").join(tool.as_str()));
+        }
         for dir in dirs {
             fs::create_dir_all(&dir).at(&dir)?;
         }
@@ -134,10 +152,12 @@ mod tests {
 
     #[test]
     fn tools_have_names_and_labels() {
-        assert_eq!(Tool::ALL.map(|t| t.to_string()), ["Apache", "PHP", "MariaDB"]);
+        assert_eq!(Tool::ALL.map(|t| t.to_string()), ["Apache", "PHP", "MariaDB", "MySQL"]);
+        assert!(Tool::Mysql.is_database() && Tool::Mariadb.is_database() && !Tool::Php.is_database());
         let paths = AppPaths::new("/srv/ampp");
         assert_eq!(paths.state_file(), Path::new("/srv/ampp/state.json"));
         assert_eq!(paths.mariadb_data("11.4"), Path::new("/srv/ampp/data/mariadb/11.4"));
+        assert_eq!(paths.db_data(Tool::Mysql, "8.4"), Path::new("/srv/ampp/data/mysql/8.4"));
     }
 
     #[test]
@@ -160,6 +180,7 @@ mod tests {
         assert!(paths.logs().is_dir());
         assert!(tmp.path().join("bin/php").is_dir());
         assert!(tmp.path().join("data/mariadb").is_dir());
+        assert!(tmp.path().join("data/mysql").is_dir());
         assert_eq!(paths.bin(Tool::Php, "8.3.12"), tmp.path().join("bin/php/8.3.12"));
     }
 }

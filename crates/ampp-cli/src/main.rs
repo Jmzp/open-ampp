@@ -8,7 +8,7 @@ use ampp_core::{AppPaths, Extra, Manifest, Platform, State, Supervisor, Tool, in
 use clap::{Parser, Subcommand, ValueEnum};
 
 #[derive(Parser)]
-#[command(name = "ampp", version, about = "Open AMPP: Apache, MariaDB and PHP for local development")]
+#[command(name = "ampp", version, about = "Open AMPP: Apache, PHP and MariaDB or MySQL for local development")]
 struct Cli {
     #[command(subcommand)]
     command: Cmd,
@@ -30,7 +30,8 @@ enum Cmd {
     Install { target: Target, version: Option<String> },
     /// Uninstall a version or a tool.
     Uninstall { target: Target, version: Option<String> },
-    /// Choose the active version of a tool.
+    /// Choose the active version of a tool. For MariaDB or MySQL it also chooses which of the
+    /// two runs.
     Use { tool: ToolArg, version: String },
     /// Sites served on their own domain (blog.localhost) from any folder.
     #[command(subcommand)]
@@ -55,7 +56,13 @@ enum Cmd {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// Regenerate the shims (php, composer, mariadb…) and optionally add them to the PATH.
+    /// Open the client of the database in use (MariaDB or MySQL) connected as root.
+    #[command(disable_help_flag = true)]
+    Mysql {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    /// Regenerate the shims (php, composer, mysql…) and optionally add them to the PATH.
     Shims {
         #[arg(long)]
         add_to_path: bool,
@@ -91,6 +98,7 @@ enum ToolArg {
     Apache,
     Php,
     Mariadb,
+    Mysql,
 }
 
 impl From<ToolArg> for Tool {
@@ -99,6 +107,7 @@ impl From<ToolArg> for Tool {
             ToolArg::Apache => Tool::Apache,
             ToolArg::Php => Tool::Php,
             ToolArg::Mariadb => Tool::Mariadb,
+            ToolArg::Mysql => Tool::Mysql,
         }
     }
 }
@@ -108,6 +117,7 @@ enum Target {
     Apache,
     Php,
     Mariadb,
+    Mysql,
     Phpmyadmin,
     Composer,
 }
@@ -123,6 +133,7 @@ impl Target {
             Target::Apache => Resolved::Tool(Tool::Apache),
             Target::Php => Resolved::Tool(Tool::Php),
             Target::Mariadb => Resolved::Tool(Tool::Mariadb),
+            Target::Mysql => Resolved::Tool(Tool::Mysql),
             Target::Phpmyadmin => Resolved::Extra(Extra::Phpmyadmin),
             Target::Composer => Resolved::Extra(Extra::Composer),
         }
@@ -182,16 +193,25 @@ async fn run(cli: Cli) -> Result<ExitCode> {
         Cmd::Install { target, version } => install(&mut ctx, target, version).await?,
         Cmd::Uninstall { target, version } => uninstall(&mut ctx, target, version)?,
         Cmd::Use { tool, version } => {
-            ctx.state.set_active(tool.into(), &version)?;
-            ctx.save()?;
             let tool = Tool::from(tool);
+            let previous = ctx.state.database;
+            ctx.state.set_active(tool, &version)?;
+            ctx.save()?;
             println!("{}", tr!("{tool} {version} activo. Reinicia el servicio si está en marcha.", "{tool} {version} is now active. Restart the service if it is running."));
+            if tool.is_database() && tool != previous {
+                println!("{}", tr!(
+                    "{tool} reemplaza a {previous} como base de datos: detén {previous} (ampp stop {}) antes de iniciar {tool}.",
+                    "{tool} replaces {previous} as the database: stop {previous} (ampp stop {}) before starting {tool}.",
+                    previous.as_str()
+                ));
+            }
         }
         Cmd::Project(cmd) => project(&mut ctx, cmd)?,
         Cmd::Trust => trust(&ctx)?,
         Cmd::Php { args } => return passthrough(&ctx, "php", args),
         Cmd::Composer { args } => return passthrough(&ctx, "composer", args),
         Cmd::Mariadb { args } => return passthrough(&ctx, "mariadb", args),
+        Cmd::Mysql { args } => return passthrough(&ctx, "mysql", args),
         Cmd::Shims { add_to_path } => {
             let cli = std::env::current_exe().ok();
             let names = tools::write_shims(&ctx.paths, &ctx.state, cli.as_deref())?;
@@ -213,7 +233,9 @@ async fn run(cli: Cli) -> Result<ExitCode> {
 }
 
 async fn status(ctx: &Ctx, sup: &Supervisor) {
-    for s in sup.status().await {
+    // Of MariaDB and MySQL, only the one in use, unless the other is still running.
+    let shown = |s: &ampp_core::ServiceStatus| !s.tool.is_database() || s.tool == ctx.state.database || s.running;
+    for s in sup.status().await.into_iter().filter(shown) {
         let name = s.tool.label();
         if s.running {
             let port = s.port.map(|p| tr!(" en el puerto {p}", " on port {p}")).unwrap_or_default();
