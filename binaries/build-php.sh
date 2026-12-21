@@ -41,8 +41,20 @@ if [ ! -x "$SPC_DIR/spc" ]; then
 fi
 
 cd "$SPC_DIR"
+# static-php-cli 2.8.5 knows its phpmicro patches only up to PHP 8.5 and applies the PHP 8.0 ones
+# to newer sources, which fails. We build only the CLI and FPM, never phpmicro, so skip them there.
+# An empty (but set) value keeps spc from loading its default list. Older versions stay as they were.
+if [ "$(printf '%s\n' 8.6 "${VERSION%.*}" | sort -V | head -1)" = 8.6 ]; then
+  export SPC_MICRO_PATCHES=
+fi
 log "PHP $VERSION: checking the toolchain"
-./spc doctor --auto-fix
+# The auto-fix downloads toolchain parts (e.g. musl from musl.libc.org), which can time out.
+for attempt in 1 2 3; do
+  ./spc doctor --auto-fix && break
+  [ "$attempt" = 3 ] && die "the static-php-cli toolchain check failed"
+  log "toolchain check failed (attempt $attempt); retrying in $((attempt * 60))s"
+  sleep $((attempt * 60))
+done
 log "PHP $VERSION: downloading sources"
 # spc reads release metadata from the GitHub API, which rejects bursts of requests (e.g. many CI
 # jobs starting together), so retry with a growing pause.
