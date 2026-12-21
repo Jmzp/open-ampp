@@ -27,6 +27,8 @@ mod tests {
 
     #[test]
     fn php_ports_are_distinct_per_minor() {
+        assert_eq!(php_fcgi_port(9000, "8.6.1"), 9086);
+        assert_eq!(php_fcgi_port(9000, "8.5.14"), 9085);
         assert_eq!(php_fcgi_port(9000, "8.3.12"), 9083);
         assert_eq!(php_fcgi_port(9000, "8.2.32"), 9082);
         assert_eq!(php_fcgi_port(9000, "7.4.33"), 9074);

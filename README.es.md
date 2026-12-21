@@ -25,7 +25,7 @@ Varias versiones de cada herramienta, una app de escritorio amigable y el mismo 
 
 Open AMPP es una alternativa moderna a XAMPP / MAMP / LAMPP. Abres la app, eliges qué versiones quieres y con un clic tienes un servidor web con PHP y una base de datos funcionando en tu máquina.
 
-- 🧩 **Multiversión**: instala PHP 8.2, 8.3, 8.4 y 8.5 (y varias versiones de MariaDB) lado a lado y cambia entre ellas cuando quieras. En Windows también están PHP 7.2 y 7.4 para proyectos antiguos.
+- 🧩 **Multiversión**: instala PHP 8.2, 8.3, 8.4, 8.5 y 8.6 (y varias versiones de MariaDB) lado a lado y cambia entre ellas cuando quieras. En Windows también están PHP 7.2 y 7.4 para proyectos antiguos.
 - 🌐 **Proyectos**: sirve cualquier carpeta en su propio dominio `*.localhost`, cada una con su versión de PHP y HTTPS opcional, sin editar el archivo hosts.
 - 🐘 **PHP al estilo XAMPP**: el `php.ini` por defecto es el de XAMPP, con sus extensiones (`mysqli`, `pdo_mysql`, `mbstring`, `curl`, `openssl`…) más `intl`, `gd`, `zip`, `sodium` y `opcache`.
 - 🗄️ **phpMyAdmin y Composer** a un clic, ya conectados a las versiones activas.
@@ -41,7 +41,7 @@ Open AMPP es una alternativa moderna a XAMPP / MAMP / LAMPP. Abres la app, elige
 
 | | Windows x64 | macOS (Intel / Apple Silicon) | Linux (x64 / arm64) |
 |---|:---:|:---:|:---:|
-| **PHP** 8.2 · 8.3 · 8.4 · 8.5 | ✅ | ✅ | ✅ |
+| **PHP** 8.2 · 8.3 · 8.4 · 8.5 · 8.6 | ✅ | ✅ | ✅ |
 | **PHP 7** 7.2 · 7.4 (antiguas, sin soporte) | ✅ | — | — |
 | **MariaDB** 10.11 · 11.4 · 11.8 · 12.3 (LTS) | ✅ | ✅ | ✅ |
 | **Apache** 2.4 | ✅ | ✅ | ✅ |
@@ -50,7 +50,7 @@ Open AMPP es una alternativa moderna a XAMPP / MAMP / LAMPP. Abres la app, elige
 > [!IMPORTANT]
 > **Requisito en Windows: Microsoft Visual C++ Redistributable (x64).** En Windows se usan los binarios oficiales (php.net, mariadb.org, Apache Lounge), que dependen de él. La mayoría de los equipos ya lo tienen; si no, Open AMPP te avisa al iniciar los servicios.
 >
-> **[Descargar vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe)** (enlace directo de Microsoft) · [más información](https://learn.microsoft.com/es-es/cpp/windows/latest-supported-vc-redist)
+> **[Descargar vc_redist.x64.exe](https://aka.ms/vc14/vc_redist.x64.exe)** (enlace directo de Microsoft) · [más información](https://learn.microsoft.com/es-es/cpp/windows/latest-supported-vc-redist)
 
 > En macOS y Linux, donde no existen builds portables oficiales, Open AMPP publica los suyos (ver [Binarios propios](#-binarios-propios)). En Linux funcionan en cualquier distro con glibc ≥ 2.28 (Ubuntu 20.04+, Debian 10+, RHEL/Alma/Rocky 8+, Fedora, Arch…); PHP es totalmente estático.
 >
@@ -117,7 +117,7 @@ ampp status                 # estado de los servicios (también los que inició 
 ampp up                     # inicia todo en primer plano; Ctrl+C lo detiene
 ampp stop [apache|php|mariadb]
 ampp list                   # versiones instaladas y disponibles
-ampp install php            # el PHP más reciente; también: ampp install mariadb 11.4.13, ampp install phpmyadmin
+ampp install php            # el PHP más reciente; también: ampp install mariadb 11.4.14, ampp install phpmyadmin
 ampp upgrade                # lleva las versiones instaladas a su último parche
 ampp use php 8.3.36         # versión activa
 ampp project add blog ~/sites/blog/public --php 8.2   # http://blog.localhost:8080
@@ -229,7 +229,7 @@ OPEN_AMPP_MARIADB_PKG=dist/mariadb-….tar.gz \
 
 Apache, MariaDB y PHP no publican builds portables para macOS ni Linux, así que Open AMPP los compila con los scripts de [`binaries/`](binaries) y los publica como releases `bin-<herramienta>-<versión>` desde el workflow **Binaries**.
 
-- **Siempre al día**: los builds de PHP consultan en php.net la última versión de cada rama (8.2, 8.3, 8.4). El workflow corre a diario, compila solo lo que falte, lo publica y actualiza [`catalog/manifest.json`](catalog/manifest.json) en `main`. La app y `ampp` descargan ese catálogo al arrancar (sin red usan el incluido), así que los parches de seguridad llegan sin esperar una nueva versión de la app. Los builds de Apache y MariaDB se lanzan a mano.
+- **Siempre al día**: los builds de PHP consultan en php.net la última versión de cada rama (de la 8.2 a la 8.6). El workflow corre a diario, compila solo lo que falte, lo publica y actualiza [`catalog/manifest.json`](catalog/manifest.json) en `main`. La app y `ampp` descargan ese catálogo al arrancar (sin red usan el incluido), así que los parches de seguridad llegan sin esperar una nueva versión de la app. Los builds de Apache y MariaDB se lanzan a mano.
 
 - **Relocalizables**: funcionan desde cualquier carpeta (`@rpath` en macOS, `$ORIGIN` en Linux).
 - **Autocontenidos**: OpenSSL, PCRE2 y expat se enlazan estáticamente; en Linux las librerías que no son de glibc van dentro del paquete y PHP es totalmente estático ([static-php-cli](https://github.com/crazywhalecc/static-php-cli)). El build falla si detecta una dependencia que no existiría en un sistema limpio (p. ej. librerías de Homebrew).
@@ -238,7 +238,7 @@ Apache, MariaDB y PHP no publican builds portables para macOS ni Linux, así que
 
 ```sh
 WORK=/tmp/ampp-build binaries/build-apache.sh dist
-WORK=/tmp/ampp-build binaries/build-mariadb.sh 11.4.13 dist   # requiere cmake ≥ 3.23 y bison ≥ 3
+WORK=/tmp/ampp-build binaries/build-mariadb.sh 11.4.14 dist   # requiere cmake ≥ 3.23 y bison ≥ 3
 WORK=/tmp/ampp-build binaries/build-php.sh 8.4 dist          # una rama se resuelve a su último parche
 GH_TOKEN=$(gh auth token) python3 catalog/generate.py         # después, regenera el catálogo
 ```

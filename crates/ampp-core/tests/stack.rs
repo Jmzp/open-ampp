@@ -117,7 +117,7 @@ async fn full_stack_serves_php_and_mariadb() {
             .unwrap();
             let body = reqwest::get("http://127.0.0.1:38080/db.php").await.unwrap().text().await.unwrap();
             eprintln!("GET /db.php → {body}");
-            assert!(body.starts_with("DB OK 11.") || body.starts_with("DB OK 10."), "{body}");
+            assert!(body.starts_with("DB OK ") && body.contains("-MariaDB"), "{body}");
 
             // phpMyAdmin logs in by itself (passwordless root) and lists the databases without PHP errors.
             let client = reqwest::Client::builder().cookie_store(true).build().unwrap();
