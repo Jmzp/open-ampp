@@ -117,7 +117,7 @@ ampp status                 # estado de los servicios (también los que inició 
 ampp up                     # inicia todo en primer plano; Ctrl+C lo detiene
 ampp stop [apache|php|mariadb]
 ampp list                   # versiones instaladas y disponibles
-ampp install php            # el PHP más reciente; también: ampp install mariadb 11.4.13, ampp install phpmyadmin
+ampp install php            # el PHP más reciente; también: ampp install mariadb 11.4.14, ampp install phpmyadmin
 ampp upgrade                # lleva las versiones instaladas a su último parche
 ampp use php 8.3.36         # versión activa
 ampp project add blog ~/sites/blog/public --php 8.2   # http://blog.localhost:8080
@@ -238,7 +238,7 @@ Apache, MariaDB y PHP no publican builds portables para macOS ni Linux, así que
 
 ```sh
 WORK=/tmp/ampp-build binaries/build-apache.sh dist
-WORK=/tmp/ampp-build binaries/build-mariadb.sh 11.4.13 dist   # requiere cmake ≥ 3.23 y bison ≥ 3
+WORK=/tmp/ampp-build binaries/build-mariadb.sh 11.4.14 dist   # requiere cmake ≥ 3.23 y bison ≥ 3
 WORK=/tmp/ampp-build binaries/build-php.sh 8.4 dist          # una rama se resuelve a su último parche
 GH_TOKEN=$(gh auth token) python3 catalog/generate.py         # después, regenera el catálogo
 ```
