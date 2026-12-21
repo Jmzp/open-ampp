@@ -1,17 +1,17 @@
 # Source versions and SHA-256 checksums, taken from the official announcements.
 # shellcheck disable=SC2034
 
-HTTPD_VERSION=2.4.69
+HTTPD_VERSION=2.4.72
 HTTPD_URL="https://archive.apache.org/dist/httpd/httpd-${HTTPD_VERSION}.tar.gz"
-HTTPD_SHA256=c551b9861e26f146f57e1b1765e69c89a60b3db0ec252ccab0d36283487016bb
+HTTPD_SHA256=4eafe4aeb1066a1b070c50752524be8ab2a4fad82958148035bc0d05fcce1eb9
 
 APR_VERSION=1.7.6
 APR_URL="https://archive.apache.org/dist/apr/apr-${APR_VERSION}.tar.gz"
 APR_SHA256=6a10e7f7430510600af25fabf466e1df61aaae910bf1dc5d10c44a4433ccc81d
 
-APRUTIL_VERSION=1.6.5
+APRUTIL_VERSION=1.6.6
 APRUTIL_URL="https://archive.apache.org/dist/apr/apr-util-${APRUTIL_VERSION}.tar.gz"
-APRUTIL_SHA256=f43a1c8c79eef497a022ec6c99dddbdf57e42001da6ccbfae259631ed5aa2805
+APRUTIL_SHA256=acd5f38440eda830e40c4fe35c2a6b8119493cfdba9c9d73d985c317beb4e4f8
 
 PCRE2_VERSION=10.49
 PCRE2_URL="https://github.com/PCRE2Project/pcre2/releases/download/pcre2-${PCRE2_VERSION}/pcre2-${PCRE2_VERSION}.tar.gz"
@@ -28,10 +28,10 @@ OPENSSL_SHA256=603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a
 # MariaDB: one entry per supported LTS version.
 mariadb_sha256() {
   case "$1" in
-    10.11.19) echo b8e543ee69d380fb1cfd563226f49e0fe96e4d67e7b7a9045ee514a168ed2066 ;;
-    11.4.13) echo 1bb254b106d0a7ca871cfa18fa6e18d4b80a7430f9ec9d1571ec4271a13def96 ;;
-    11.8.9) echo 2e015b7e91004142eda8b3a20d3ceb875cf2ae55e72603e7222cd497d4e56fc6 ;;
-    12.3.3) echo e99d739fd4a55f9a11dea7bd2287a262673e287550af3071c8469dd2bec0c163 ;;
+    10.11.20) echo ac5c003f725950a4cbf9829bd9b191b73f8ab0f2630d6dbc6292fc5244d3c7cb ;;
+    11.4.14) echo 5295025835da449871518606f50c1134047df978e43939e4553737dd078e1261 ;;
+    11.8.10) echo 77d62a86477d5b836da960f5228eb4e13458692ab775f2ad95d55fd4a4d3b117 ;;
+    12.3.4) echo 75aae4d48df905734e24a85b955bbcdc43f4b122b450bc4ad2bc92f5d1ac578d ;;
     *) return 1 ;;
   esac
 }
