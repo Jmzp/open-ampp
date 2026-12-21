@@ -25,7 +25,7 @@ Several versions of each tool, a friendly desktop app, and the same workflow on 
 
 Open AMPP is a modern take on XAMPP / MAMP / LAMPP. Open the app, pick the versions you want, and one click later you have a web server with PHP and a database running on your machine.
 
-- 🧩 **Multi-version**: install PHP 8.2, 8.3, 8.4 and 8.5 (and several MariaDB versions) side by side and switch whenever you like. On Windows, PHP 7.2 and 7.4 are also available for older projects.
+- 🧩 **Multi-version**: install PHP 8.2, 8.3, 8.4, 8.5 and 8.6 (and several MariaDB versions) side by side and switch whenever you like. On Windows, PHP 7.2 and 7.4 are also available for older projects.
 - 🌐 **Projects**: serve any folder at its own `*.localhost` domain, each with its own PHP version and optional HTTPS, with no hosts file to edit.
 - 🐘 **XAMPP-flavoured PHP**: the default `php.ini` is XAMPP's, with its extensions (`mysqli`, `pdo_mysql`, `mbstring`, `curl`, `openssl`…) plus `intl`, `gd`, `zip`, `sodium` and `opcache`.
 - 🗄️ **phpMyAdmin and Composer** one click away, already wired to the active versions.
@@ -41,7 +41,7 @@ Open AMPP is a modern take on XAMPP / MAMP / LAMPP. Open the app, pick the versi
 
 | | Windows x64 | macOS (Intel / Apple Silicon) | Linux (x64 / arm64) |
 |---|:---:|:---:|:---:|
-| **PHP** 8.2 · 8.3 · 8.4 · 8.5 | ✅ | ✅ | ✅ |
+| **PHP** 8.2 · 8.3 · 8.4 · 8.5 · 8.6 | ✅ | ✅ | ✅ |
 | **PHP 7** 7.2 · 7.4 (legacy, end of life) | ✅ | — | — |
 | **MariaDB** 10.11 · 11.4 · 11.8 · 12.3 (LTS) | ✅ | ✅ | ✅ |
 | **Apache** 2.4 | ✅ | ✅ | ✅ |
@@ -50,7 +50,7 @@ Open AMPP is a modern take on XAMPP / MAMP / LAMPP. Open the app, pick the versi
 > [!IMPORTANT]
 > **Windows requirement: Microsoft Visual C++ Redistributable (x64).** Windows uses the official builds (php.net, mariadb.org, Apache Lounge), which depend on it. Most PCs already have it; if yours does not, Open AMPP tells you when starting the services.
 >
-> **[Download vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe)** (direct link from Microsoft) · [more info](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)
+> **[Download vc_redist.x64.exe](https://aka.ms/vc14/vc_redist.x64.exe)** (direct link from Microsoft) · [more info](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)
 
 > On macOS and Linux, where there are no official portable builds, Open AMPP publishes its own (see [Our own binaries](#-our-own-binaries)). On Linux they run on any distro with glibc ≥ 2.28 (Ubuntu 20.04+, Debian 10+, RHEL/Alma/Rocky 8+, Fedora, Arch…); PHP is fully static.
 >
@@ -229,7 +229,7 @@ OPEN_AMPP_MARIADB_PKG=dist/mariadb-….tar.gz \
 
 Apache, MariaDB and PHP have no official portable builds for macOS or Linux, so Open AMPP builds them with the scripts in [`binaries/`](binaries) and publishes them as `bin-<tool>-<version>` releases from the **Binaries** workflow.
 
-- **Always patched**: PHP builds ask php.net for the newest release of each series (8.2, 8.3, 8.4). The workflow runs daily, builds only what is missing, publishes it and refreshes [`catalog/manifest.json`](catalog/manifest.json) on `main`. The app and `ampp` download that catalog on startup (falling back to the bundled copy offline), so security fixes reach users without a new app release. Apache and MariaDB builds are started manually.
+- **Always patched**: PHP builds ask php.net for the newest release of each series (8.2 to 8.6). The workflow runs daily, builds only what is missing, publishes it and refreshes [`catalog/manifest.json`](catalog/manifest.json) on `main`. The app and `ampp` download that catalog on startup (falling back to the bundled copy offline), so security fixes reach users without a new app release. Apache and MariaDB builds are started manually.
 
 - **Relocatable**: they work from any folder (`@rpath` on macOS, `$ORIGIN` on Linux).
 - **Self-contained**: OpenSSL, PCRE2 and expat are linked statically; on Linux any non-glibc library ships inside the package, and PHP is fully static ([static-php-cli](https://github.com/crazywhalecc/static-php-cli)). The build fails if it detects a dependency a clean system would not have (e.g. Homebrew libraries).
