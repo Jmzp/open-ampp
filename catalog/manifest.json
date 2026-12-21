@@ -470,6 +470,16 @@
       "sha256": "4cebe0d74f4945e2713062466d5d7cd32c50868ea38bc5606fe95360d582d8ae",
       "archive": "zip",
       "size": null
+    },
+    {
+      "tool": "php",
+      "version": "8.6.1",
+      "os": "windows",
+      "arch": "x64",
+      "url": "https://downloads.php.net/~windows/releases/php-8.6.1-nts-Win32-vs18-x64.zip",
+      "sha256": "48dc7691fd204713785e348f1556abf799524ef53694d5b237de388342dbe397",
+      "archive": "zip",
+      "size": null
     }
   ],
   "extras": [
@@ -487,6 +497,48 @@
       "url": "https://getcomposer.org/download/2.11.4/composer.phar",
       "sha256": "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de",
       "size": null
+    }
+  ],
+  "more_packages": [
+    {
+      "tool": "mysql",
+      "version": "8.4.13.1",
+      "os": "linux",
+      "arch": "arm64",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mysql-8.4.13.1/mysql-8.4.13.1-linux-arm64.tar.gz",
+      "sha256": "e08c91a1aae92c140dab3148d19f4299b6857306e372f83ca83c231d20c9b05b",
+      "archive": "tar-gz",
+      "size": 541675360
+    },
+    {
+      "tool": "mysql",
+      "version": "8.4.13.1",
+      "os": "linux",
+      "arch": "x64",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mysql-8.4.13.1/mysql-8.4.13.1-linux-x64.tar.gz",
+      "sha256": "34fe133fead2b284f2fdddbada7d9bbf4a0b7a14fb863ecbd24556b722c5f4b1",
+      "archive": "tar-gz",
+      "size": 120942908
+    },
+    {
+      "tool": "mysql",
+      "version": "8.4.13.1",
+      "os": "macos",
+      "arch": "arm64",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mysql-8.4.13.1/mysql-8.4.13.1-macos-arm64.tar.gz",
+      "sha256": "329e586b7ae8d0eb8bd65d17bee5fedc4b49ed7d5794712c41d4a1b5b74c4c43",
+      "archive": "tar-gz",
+      "size": 116962910
+    },
+    {
+      "tool": "mysql",
+      "version": "8.4.13.1",
+      "os": "windows",
+      "arch": "x64",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mysql-8.4.13.1/mysql-8.4.13.1-windows-x64.zip",
+      "sha256": "b96b13299bd0e74deaf543ae77d7aea5dac57bfae24ae30902d8899912a43382",
+      "archive": "zip",
+      "size": 281355352
     }
   ]
 }
