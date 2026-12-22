@@ -4,7 +4,7 @@
 
 # Open AMPP
 
-**Apache + MariaDB + PHP para desarrollo local, sin complicaciones.**<br>
+**Apache + MariaDB o MySQL + PHP para desarrollo local, sin complicaciones.**<br>
 Varias versiones de cada herramienta, una app de escritorio amigable y el mismo flujo en Windows, macOS y Linux.
 
 [English](README.md) · **Español**
@@ -23,18 +23,18 @@ Varias versiones de cada herramienta, una app de escritorio amigable y el mismo 
 
 ## ✨ ¿Qué es?
 
-Open AMPP es una alternativa moderna a XAMPP / MAMP / LAMPP. Abres la app, eliges qué versiones quieres y con un clic tienes un servidor web con PHP y una base de datos funcionando en tu máquina.
+Open AMPP es una alternativa moderna a XAMPP / MAMP / LAMPP. Abres la app, eliges qué versiones quieres y con un clic tienes un servidor web con PHP y una base de datos (MariaDB o MySQL) funcionando en tu máquina.
 
-- 🧩 **Multiversión**: instala PHP 8.2, 8.3, 8.4, 8.5 y 8.6 (y varias versiones de MariaDB) lado a lado y cambia entre ellas cuando quieras. En Windows también están PHP 7.2 y 7.4 para proyectos antiguos.
+- 🧩 **Multiversión**: instala PHP 8.2, 8.3, 8.4, 8.5 y 8.6 (y varias versiones de MariaDB, o MySQL 8.4) lado a lado y cambia entre ellas cuando quieras. En Windows también están PHP 7.2 y 7.4 para proyectos antiguos.
 - 🌐 **Proyectos**: sirve cualquier carpeta en su propio dominio `*.localhost`, cada una con su versión de PHP y HTTPS opcional, sin editar el archivo hosts.
 - 🐘 **PHP al estilo XAMPP**: el `php.ini` por defecto es el de XAMPP, con sus extensiones (`mysqli`, `pdo_mysql`, `mbstring`, `curl`, `openssl`…) más `intl`, `gd`, `zip`, `sodium` y `opcache`.
 - 🐬 **MariaDB o MySQL**: MySQL 8.4 LTS está disponible como alternativa a MariaDB. Usan el mismo puerto, así que funciona una a la vez: al activar una versión de una, pasa a ser la base de datos en uso, y cada una guarda sus propias bases de datos.
 - 🗄️ **phpMyAdmin y Composer** a un clic, ya conectados a las versiones activas.
 - 📦 **Nada que instalar en el sistema**: la app descarga sus propios binarios portables, verificados con SHA-256, dentro de su carpeta de datos. No toca Homebrew, `apt` ni el registro de Windows.
 - 🖥️ **Interfaz clara** en español e inglés (sigue el idioma de tu sistema): estado de los servicios en vivo, iniciar/detener, logs, gestor de versiones, editor de `php.ini` e icono en la bandeja.
-- ⌨️ **Comando `ampp`** para la terminal, además de los atajos `php`, `composer` y `mariadb` que usan siempre las versiones activas.
+- ⌨️ **Comando `ampp`** para la terminal, además de los atajos `php`, `composer` y `mysql`/`mariadb` que usan siempre las versiones activas.
 - 🛡️ **Seguro por defecto**: los servicios escuchan solo en `127.0.0.1`, en puertos sin privilegios (8080, 3306, 90xx).
-- 🧹 **Apagado limpio**: al salir de la app se detiene todo lo que inició; MariaDB siempre se apaga de forma ordenada.
+- 🧹 **Apagado limpio**: al salir de la app se detiene todo lo que inició; MariaDB y MySQL siempre se apagan de forma ordenada.
 - 🔒 **Parches de seguridad sin esperar**: las nuevas versiones de PHP se compilan solas cada día; la app recibe el catálogo actualizado y te ofrece **Actualizar a …** para las versiones que tengas instaladas.
 - 🔄 **Actualizaciones automáticas** de la propia app mediante versiones firmadas.
 
@@ -97,12 +97,12 @@ npm run tauri dev
 
 ### Primeros pasos
 
-1. **Versiones** → instala una versión de PHP, Apache y MariaDB.
+1. **Versiones** → instala una versión de PHP, Apache y MariaDB (o MySQL en lugar de MariaDB).
 2. **Panel** → **Iniciar todo**.
 3. Abre **http://localhost:8080**: verás la página de bienvenida servida por PHP.
 4. Opcional: **Herramientas** → instala **phpMyAdmin** (en `/phpmyadmin`) y **Composer**.
 
-Tus archivos van en la carpeta `www/` dentro del directorio de datos (la app tiene un botón para abrirla). MariaDB escucha en `127.0.0.1:3306` con usuario `root` sin contraseña; desde PHP en macOS/Linux también funciona `localhost` por el socket, igual que en XAMPP.
+Tus archivos van en la carpeta `www/` dentro del directorio de datos (la app tiene un botón para abrirla). MariaDB (o MySQL) escucha en `127.0.0.1:3306` con usuario `root` sin contraseña; desde PHP en macOS/Linux también funciona `localhost` por el socket, igual que en XAMPP.
 
 Al cerrar la ventana, Open AMPP sigue en la bandeja del sistema con los servicios activos; **Salir** en el menú de la bandeja los detiene.
 
@@ -129,7 +129,7 @@ ampp project add blog ~/sites/blog/public --php 8.2   # http://blog.localhost:80
 ampp project ls             # también: ampp project rm blog
 ampp project add shop ~/sites/shop --https            # https://shop.localhost:8443
 ampp trust                  # confiar en la CA local que firma los proyectos HTTPS
-ampp php -v                 # pasa los argumentos al PHP activo (igual con composer y mariadb)
+ampp php -v                 # pasa los argumentos al PHP activo (igual con composer, mariadb y mysql)
 ```
 
 La app y `ampp` comparten estado: lo que inicia uno, el otro lo ve y lo puede detener.
@@ -167,7 +167,7 @@ flowchart LR
     C -- "descarga + SHA-256" --> R[("Catálogo<br/>releases")]
     C -- "lanza y vigila" --> A["Apache httpd<br/>:8080"]
     C --> P["PHP-FPM / php-cgi<br/>:9082 · :9083 · :9084"]
-    C --> M["MariaDB<br/>:3306"]
+    C --> M["MariaDB o MySQL<br/>:3306"]
     A -- "FastCGI (.php)" --> P
 ```
 
@@ -190,8 +190,9 @@ Con la variable `OPEN_AMPP_HOME` puedes usar otra carpeta (instalaciones portabl
 bin/<herramienta>/<versión>/    binarios descargados
 config/<herramienta>/<versión>/ httpd.conf, php.ini, php-fpm.conf, my.cnf generados
 data/mariadb/<mayor.menor>/     datos de MariaDB (uno por versión, para no mezclar formatos)
+data/mysql/<mayor.menor>/       datos de MySQL, separados de los de MariaDB
 tools/                          phpMyAdmin y Composer
-shims/                          php, composer, mariadb, ampp… para la terminal
+shims/                          php, composer, mysql, mariadb, ampp… para la terminal
 certs/local/                    CA local y el certificado HTTPS de los proyectos
 www/                            tu DocumentRoot
 logs/                           un log por servicio (también visibles en la app)
@@ -209,7 +210,7 @@ state.json                      versiones instaladas/activas, puertos y ajustes 
 | [`apps/desktop`](apps/desktop) | App Tauri 2 (`src-tauri/`) y UI React + TypeScript (`src/`) |
 | [`templates`](templates) | Plantillas de `httpd.conf`, `php.ini` (el de XAMPP), `php-fpm.conf` y `my.cnf` |
 | [`catalog`](catalog) | `manifest.json` con las versiones descargables (solo el último parche de cada rama) y su generador |
-| [`binaries`](binaries) | Scripts que compilan Apache, MariaDB y PHP portables |
+| [`binaries`](binaries) | Scripts que compilan Apache, MariaDB y PHP portables, y reempaquetan MySQL |
 | [`.github/workflows`](.github/workflows) | CI, compilación de binarios y publicación de instaladores |
 
 ## 🧪 Desarrollo y pruebas
@@ -221,7 +222,7 @@ cd apps/desktop && npm run build                          # compila la UI
 OPEN_AMPP_LANG=en npm run tauri dev                       # fuerza el idioma del lado de Rust (es o en)
 ```
 
-Prueba de punta a punta del stack completo con paquetes locales (Apache sirve PHP, PHP consulta MariaDB por PDO, phpMyAdmin inicia sesión):
+Prueba de punta a punta del stack completo con paquetes locales (Apache sirve PHP, PHP consulta MariaDB por PDO, phpMyAdmin inicia sesión). Para probar MySQL, usa `OPEN_AMPP_MYSQL_PKG` en lugar de `OPEN_AMPP_MARIADB_PKG`:
 
 ```sh
 OPEN_AMPP_APACHE_PKG=dist/apache-….tar.gz \
@@ -258,7 +259,7 @@ Al subir un tag `v*` corre el workflow **Release**: compila los instaladores de 
 
 - [x] **Fundaciones**: monorepo, `ampp-core`, app Tauri + React, CI en las 3 plataformas
 - [x] **Catálogo e instalador**: descargas con progreso, verificación SHA-256, gestor de versiones, catálogo remoto con actualizaciones de parche
-- [x] **Servicios**: Apache + PHP (FastCGI) + MariaDB, health checks, logs en vivo, apagado limpio
+- [x] **Servicios**: Apache + PHP (FastCGI) + MariaDB o MySQL, health checks, logs en vivo, apagado limpio
 - [x] **Binarios propios**: Apache, MariaDB y PHP (CLI + FPM) portables para macOS y Linux
 - [x] **Pulido**: icono en la bandeja, editor de `php.ini` y extensiones, phpMyAdmin, Composer, CLI `ampp`, interfaz en español e inglés
 - [x] **Distribución**: instaladores (DMG, MSI/NSIS, AppImage/deb/rpm) y actualización automática
@@ -280,4 +281,4 @@ Quienes participan siguen el [Código de conducta](CODE_OF_CONDUCT.md).
 
 ## 📄 Licencia
 
-[MIT](LICENSE) © Jorge Zapata y los contribuidores de Open AMPP. Apache, PHP, MariaDB, phpMyAdmin y Composer se distribuyen bajo sus propias licencias.
+[MIT](LICENSE) © Jorge Zapata y los contribuidores de Open AMPP. Apache, PHP, MariaDB, MySQL, phpMyAdmin y Composer se distribuyen bajo sus propias licencias.
