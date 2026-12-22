@@ -373,6 +373,16 @@
     },
     {
       "tool": "php",
+      "version": "8.6.1",
+      "os": "macos",
+      "arch": "arm64",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.6.1/php-8.6.1-macos-arm64.tar.gz",
+      "sha256": "0784d0e6286628d673ca43ebf52fba4cf5c7cbbf2f3f06ac7c29be1fa5dab03c",
+      "archive": "tar-gz",
+      "size": 54139279
+    },
+    {
+      "tool": "php",
       "version": "8.2.37",
       "os": "macos",
       "arch": "x64",
@@ -410,6 +420,16 @@
       "sha256": "a4c75b828f515d86d52b6e2897bfe58d130bf66ec2932c6bef9b45688bc8db84",
       "archive": "tar-gz",
       "size": 54559728
+    },
+    {
+      "tool": "php",
+      "version": "8.6.1",
+      "os": "macos",
+      "arch": "x64",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-php-8.6.1/php-8.6.1-macos-x64.tar.gz",
+      "sha256": "dd1e1743e81b16fc07ccc973452b4b68f16b31ae080014fff7ad6831aeb63d92",
+      "archive": "tar-gz",
+      "size": 55467453
     },
     {
       "tool": "php",
