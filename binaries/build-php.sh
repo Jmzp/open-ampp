@@ -66,7 +66,9 @@ for attempt in 1 2 3 4 5; do
   sleep $((attempt * 45))
 done
 log "PHP $VERSION: building (this takes a while)"
-./spc build "$PHP_EXTENSIONS" --with-libs="$PHP_EXTRA_LIBS" --build-cli --build-fpm
+# spc-patches/ holds small fixes that spc runs at its patch points (see each file).
+./spc build "$PHP_EXTENSIONS" --with-libs="$PHP_EXTRA_LIBS" --build-cli --build-fpm \
+  --with-added-patch="$HERE/spc-patches/with-pic.php"
 
 PREFIX="$WORK/php-$VERSION-$OS-$ARCH"
 rm -rf "$PREFIX" && mkdir -p "$PREFIX"
