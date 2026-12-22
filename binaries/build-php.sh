@@ -46,6 +46,12 @@ cd "$SPC_DIR"
 # An empty (but set) value keeps spc from loading its default list. Older versions stay as they were.
 if [ "$(printf '%s\n' 8.6 "${VERSION%.*}" | sort -V | head -1)" = 8.6 ]; then
   export SPC_MICRO_PATCHES=
+  # PHP 8.6 moved to Libtool 2.5, where --with-pic became --enable-pic, and its configure now
+  # stops on --with-pic. spc 2.8.5 still puts --with-pic in its Linux default (config/env.ini),
+  # so give it the same command with the new flag. macOS's default never had it.
+  if [ "$OS" = linux ]; then
+    export SPC_CMD_PREFIX_PHP_CONFIGURE="./configure --prefix= --with-valgrind=no --disable-shared --enable-static --disable-all --disable-phpdbg --enable-pic"
+  fi
 fi
 log "PHP $VERSION: checking the toolchain"
 # The auto-fix downloads toolchain parts (e.g. musl from musl.libc.org), which can time out.
