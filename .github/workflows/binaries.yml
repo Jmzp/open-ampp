@@ -3,8 +3,9 @@ name: Binaries
 # Builds portable Apache, MariaDB and PHP (CLI + FPM) for macOS and Linux (x64 and arm64),
 # repackages Oracle's MySQL builds (all platforms), publishes them as `bin-<tool>-<version>`
 # releases and refreshes catalog/manifest.json on main.
-# The daily run only looks for new PHP patch releases (security fixes) and builds what is missing;
-# installed apps pick up the refreshed catalog and offer the update.
+# The daily run looks for new PHP patch releases (security fixes) and builds whatever PHP or
+# MariaDB build is missing (e.g. one GitHub cancelled for lack of macOS runners); installed apps
+# pick up the refreshed catalog and offer the update.
 on:
   schedule:
     - cron: "0 6 * * *"
@@ -46,7 +47,7 @@ jobs:
           path: dist/*.tar.gz
 
   mariadb:
-    if: inputs.what == 'all' || inputs.what == 'mariadb'
+    if: github.event_name == 'schedule' || inputs.what == 'all' || inputs.what == 'mariadb'
     strategy:
       fail-fast: false
       matrix:
@@ -61,21 +62,40 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
+      # The nightly run starts every MariaDB job; skip the dependencies too when the build is
+      # already published, so those jobs finish in seconds. build-mariadb.sh checks again.
+      - name: Already published?
+        id: published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          os=$([ "$RUNNER_OS" = macOS ] && echo macos || echo linux)
+          arch=$([ "$RUNNER_ARCH" = ARM64 ] && echo arm64 || echo x64)
+          asset="mariadb-$VERSION-$os-$arch.tar.gz"
+          if curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/bin-mariadb-$VERSION" 2>/dev/null \
+            | grep -q "\"name\": *\"$asset\""; then
+            echo "$asset is already published"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Dependencies (Linux)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && steps.published.outputs.skip != 'true'
         run: binaries/linux-deps.sh
       - name: Dependencies (macOS)
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && steps.published.outputs.skip != 'true'
         run: |
           brew install cmake bison
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
       - name: Build
+        if: steps.published.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           # Only the versions not published yet are built.
           SKIP_EXISTING: "1"
         run: WORK="$RUNNER_TEMP/work" binaries/build-mariadb.sh "${{ matrix.version }}" dist
       - uses: actions/upload-artifact@v6
+        if: steps.published.outputs.skip != 'true'
         with:
           name: mariadb-${{ matrix.version }}-${{ matrix.platform.runner }}
           path: dist/*.tar.gz
