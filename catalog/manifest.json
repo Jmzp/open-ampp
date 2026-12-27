@@ -143,13 +143,13 @@
     },
     {
       "tool": "mariadb",
-      "version": "11.4.13",
+      "version": "11.4.14",
       "os": "macos",
       "arch": "arm64",
-      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.4.13/mariadb-11.4.13-macos-arm64.tar.gz",
-      "sha256": "8a498aed917a159ee7ef3d296123b6949a91feb556083b45d82aab1bc88f2919",
+      "url": "https://github.com/Jmzp/open-ampp/releases/download/bin-mariadb-11.4.14/mariadb-11.4.14-macos-arm64.tar.gz",
+      "sha256": "e24eccbcfb756c5e0bdb621923ddc23d575865995d9af2e4ed0580296c643196",
       "archive": "tar-gz",
-      "size": 89476311
+      "size": 89676491
     },
     {
       "tool": "mariadb",
