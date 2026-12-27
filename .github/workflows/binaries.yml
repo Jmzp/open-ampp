@@ -5,7 +5,8 @@ name: Binaries
 # releases and refreshes catalog/manifest.json on main.
 # The daily run looks for new PHP patch releases (security fixes) and builds whatever PHP or
 # MariaDB build is missing (e.g. one GitHub cancelled for lack of macOS runners); installed apps
-# pick up the refreshed catalog and offer the update.
+# pick up the refreshed catalog and offer the update. The `plan` job finds what is missing, so
+# no runner is requested for a build that is already published.
 on:
   schedule:
     - cron: "0 6 * * *"
@@ -21,6 +22,23 @@ permissions:
   contents: write
 
 jobs:
+  plan:
+    if: github.event_name == 'schedule' || contains(fromJSON('["all", "mariadb", "php"]'), inputs.what)
+    runs-on: ubuntu-24.04
+    outputs:
+      mariadb: ${{ steps.missing.outputs.mariadb }}
+      php: ${{ steps.missing.outputs.php }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Find the missing builds
+        id: missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARIADB: "10.11.20 11.4.14 11.8.10 12.3.4"
+          # Each minor resolves to its latest patch release at build time (see build-php.sh).
+          PHP: "8.2 8.3 8.4 8.5 8.6"
+        run: python3 binaries/plan.py --mariadb "$MARIADB" --php "$PHP" >> "$GITHUB_OUTPUT"
+
   apache:
     if: inputs.what == 'all' || inputs.what == 'apache'
     strategy:
@@ -47,70 +65,46 @@ jobs:
           path: dist/*.tar.gz
 
   mariadb:
-    if: github.event_name == 'schedule' || inputs.what == 'all' || inputs.what == 'mariadb'
+    needs: plan
+    if: needs.plan.outputs.mariadb != '[]' && (github.event_name == 'schedule' || inputs.what == 'all' || inputs.what == 'mariadb')
     strategy:
       fail-fast: false
       matrix:
-        version: ["10.11.20", "11.4.14", "11.8.10", "12.3.4"]
-        platform:
-          - { runner: macos-15, container: "" }
-          - { runner: macos-15-intel, container: "" }
-          - { runner: ubuntu-24.04, container: "almalinux:8" }
-          - { runner: ubuntu-24.04-arm, container: "almalinux:8" }
-    runs-on: ${{ matrix.platform.runner }}
-    container: ${{ matrix.platform.container }}
+        include: ${{ fromJSON(needs.plan.outputs.mariadb) }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
-      # The nightly run starts every MariaDB job; skip the dependencies too when the build is
-      # already published, so those jobs finish in seconds. build-mariadb.sh checks again.
-      - name: Already published?
-        id: published
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ matrix.version }}
-        run: |
-          os=$([ "$RUNNER_OS" = macOS ] && echo macos || echo linux)
-          arch=$([ "$RUNNER_ARCH" = ARM64 ] && echo arm64 || echo x64)
-          asset="mariadb-$VERSION-$os-$arch.tar.gz"
-          if curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/bin-mariadb-$VERSION" 2>/dev/null \
-            | grep -q "\"name\": *\"$asset\""; then
-            echo "$asset is already published"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
       - name: Dependencies (Linux)
-        if: runner.os == 'Linux' && steps.published.outputs.skip != 'true'
+        if: runner.os == 'Linux'
         run: binaries/linux-deps.sh
       - name: Dependencies (macOS)
-        if: runner.os == 'macOS' && steps.published.outputs.skip != 'true'
+        if: runner.os == 'macOS'
         run: |
           brew install cmake bison
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
       - name: Build
-        if: steps.published.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          # Only the versions not published yet are built.
+          # Checked again in case it was published while this job waited for a runner.
           SKIP_EXISTING: "1"
         run: WORK="$RUNNER_TEMP/work" binaries/build-mariadb.sh "${{ matrix.version }}" dist
       - uses: actions/upload-artifact@v6
-        if: steps.published.outputs.skip != 'true'
         with:
-          name: mariadb-${{ matrix.version }}-${{ matrix.platform.runner }}
+          name: mariadb-${{ matrix.version }}-${{ matrix.runner }}
           path: dist/*.tar.gz
+          if-no-files-found: ignore
 
   php:
-    if: github.event_name == 'schedule' || inputs.what == 'all' || inputs.what == 'php'
+    needs: plan
+    if: needs.plan.outputs.php != '[]' && (github.event_name == 'schedule' || inputs.what == 'all' || inputs.what == 'php')
     strategy:
       fail-fast: false
       # Fewer simultaneous jobs keeps static-php-cli under GitHub's API burst limits.
       max-parallel: 6
       matrix:
-        # Each minor resolves to its latest patch release at build time (see build-php.sh).
-        version: ["8.2", "8.3", "8.4", "8.5", "8.6"]
-        # static-php-cli links Linux builds statically against musl, so no old-glibc container is needed.
-        runner: [macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm]
+        include: ${{ fromJSON(needs.plan.outputs.php) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
     steps:
@@ -166,7 +160,7 @@ jobs:
           if-no-files-found: ignore
 
   publish:
-    needs: [apache, mariadb, php, mysql]
+    needs: [plan, apache, mariadb, php, mysql]
     # Publish whatever was built, even if some job was skipped or failed.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
